@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Leaves</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container nav">
+        <a class="brand" href="/">
+          <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
+          <span>Bungoma Leave</span>
+        </a>
+        <nav class="nav-links">
+          <a class="btn ghost" href="/pages/apply_leave.html">Apply</a>
+          <button id="logout-btn" class="btn ghost" aria-label="Logout">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page">
+      <h1 class="title">My Leave Requests</h1>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="requests-table" aria-label="My leave requests">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Start</th>
+                  <th>End</th>
+                  <th>Status</th>
+                  <th>Supervisor</th>
+                  <th>HR/Admin</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { API_BASE_URL } from '/config.js';
+      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
+      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
+      function requireAuth(){ const a = getAuth(); if(!a?.access_token){ location.href='/'; return false; } return true; }
+      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
+      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+      async function apiPut(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'PUT', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+
+      function setupLogout(){ document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+
+      function renderRows(rows){
+        const tbody = document.getElementById('requests-tbody');
+        if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" class="muted">No requests</td></tr>'; return; }
+        tbody.innerHTML = rows.map(r=>{
+          const sup = (r.supervisor_status||'').toLowerCase();
+          const hr = (r.hr_admin_status||'').toLowerCase();
+          const canCancel = String(r.status)==='Pending';
+          return `<tr>
+            <td>${r.leave_type||'—'}</td>
+            <td>${r.start_date||'—'}</td>
+            <td>${r.end_date||'—'}</td>
+            <td><span class="status ${String(r.status).toLowerCase()}">${r.status||'—'}</span></td>
+            <td><span class="status ${sup}">${r.supervisor_status||'pending'}</span></td>
+            <td><span class="status ${hr}">${r.hr_admin_status||'pending'}</span></td>
+            <td class="actions">
+              ${canCancel ? `<button class="btn inline" data-action="cancel" data-id="${r.id}">Cancel</button>` : ''}
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      async function loadMine(){ const rows = await apiGet('/leave/mine'); renderRows(rows); }
+
+      document.addEventListener('click', async (e)=>{
+        const btn = e.target.closest('button[data-action]');
+        if(!btn) return;
+        const id = btn.getAttribute('data-id');
+        const action = btn.getAttribute('data-action');
+        try{
+          if(action==='cancel'){
+            await apiPut(`/leave/cancel/${id}`, {});
+            alert(`Request #${id} cancelled`);
+          }
+          await loadMine();
+        }catch(ex){ alert(ex.message||'Action failed'); }
+      });
+
+      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireAuth()) return; setupLogout(); try{ await loadMine(); } catch(ex){ alert(ex.message||'Failed to load'); } });
+    </script>
+  </body>
+  </html>
+
+

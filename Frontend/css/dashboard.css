@@ -1,0 +1,30 @@
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+thead th{text-align:left;color:#c9d1ff;font-weight:600;padding:10px 12px}
+tbody td{background:#101737;border:1px solid #1b2450;border-left:none;border-right:none;padding:10px 12px;color:#e6ecff}
+tbody tr{transition:background .15s ease}
+tbody tr:hover td{background:#121b42}
+tbody tr:nth-child(odd) td{background:#0f1633}
+
+.btn.inline{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+.btn.approve{background:#1e7a3f;color:#fff}
+.btn.reject{background:#c0342b;color:#fff}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.text-blue{color:var(--text);font-weight:700}
+
+/* Status text colors for readability on dark rows */
+.status{font-weight:600}
+.status.pending{color:#9aa3c7}
+.status.recommended{color:#4ea4ff}
+.status.approved{color:#22c55e}
+.status.rejected{color:#ef4444}
+
+@media (max-width: 640px){
+  thead{display:none}
+  table, tbody, tr, td{display:block;width:100%}
+  tbody tr{margin-bottom:12px}
+  tbody td{display:flex;justify-content:space-between;align-items:center}
+  tbody td::before{content:attr(data-label);color:#9aa3c7;margin-right:12px}
+}
+

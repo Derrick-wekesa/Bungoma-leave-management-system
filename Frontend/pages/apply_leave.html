@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apply for Leave</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container nav">
+        <a class="brand" href="/">
+          <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
+          <span>Bungoma Leave</span>
+        </a>
+        <nav class="nav-links">
+          <a class="btn ghost" href="/pages/my_leaves.html">My Leaves</a>
+          <button id="logout-btn" class="btn ghost" aria-label="Logout">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page">
+      <h1 class="title">Apply for Leave</h1>
+
+      <div class="card">
+        <div class="card-body">
+          <form id="apply-form">
+            <div class="grid">
+              <label>
+                <span>Leave Type</span>
+                <select id="leave-type" required></select>
+              </label>
+              <label>
+                <span>Start Date</span>
+                <input type="date" id="start-date" required />
+              </label>
+              <label>
+                <span>End Date</span>
+                <input type="date" id="end-date" required />
+              </label>
+            </div>
+            <label>
+              <span>Reason</span>
+              <textarea id="reason" rows="3" required placeholder="Reason for leave..."></textarea>
+            </label>
+            <div class="actions">
+              <button class="btn" type="submit">Submit</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { API_BASE_URL } from '/config.js';
+      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
+      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
+      function requireAuth(){ const a = getAuth(); if(!a?.access_token){ location.href='/'; return false; } return true; }
+      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
+      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+      async function apiPost(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'POST', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+      function setupLogout(){ document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+
+      async function loadLeaveTypes(){
+        let rows = [];
+        try { rows = await apiGet('/leave/types'); } catch { rows = []; }
+        const sel = document.getElementById('leave-type');
+        sel.innerHTML = (rows||[]).map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+        if(!rows || rows.length === 0){
+          sel.innerHTML = '<option value="" disabled selected>No leave types available</option>';
+        }
+      }
+
+      document.getElementById('apply-form')?.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const leave_type_id = Number(document.getElementById('leave-type').value);
+        const start_date = document.getElementById('start-date').value;
+        const end_date = document.getElementById('end-date').value;
+        const reason = document.getElementById('reason').value.trim();
+        try{
+          await apiPost('/leave/apply', { leave_type_id, start_date, end_date, reason });
+          alert('Leave request submitted');
+          location.href = '/pages/my_leaves.html';
+        }catch(ex){ alert(ex.message||'Failed to submit'); }
+      });
+
+      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireAuth()) return; setupLogout(); try{ await loadLeaveTypes(); } catch(ex){ console.warn(ex); } });
+    </script>
+  </body>
+  </html>
+
+

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bungoma County Assembly Leave Management System</title>
+    <link rel="stylesheet" href="/css/main.css" />
+    <style>
+      .logo-band{ background:transparent; padding:16px 0; width:100%; display:flex; justify-content:center; }
+      .logo-band img{ background:#fff; border-radius:8px; padding:8px; box-shadow:0 8px 20px rgba(0,0,0,.15); }
+      @media (max-width: 640px){ .auth-card{ margin: 16px; }
+      }
+      @media (min-width: 641px){ .auth-card{ width: 420px; margin: 32px auto; }
+      }
+      #message-box{ margin-top:8px; padding:10px; border-radius:8px; display:none; }
+      #message-box.ok{ background:#113a1b; color:#c8ffd7; border:1px solid #1f7a31; }
+      #message-box.err{ background:#3a1416; color:#ffd6d7; border:1px solid #a4282d; }
+      footer.app-footer{ position:fixed; left:0; right:0; bottom:0; text-align:center; padding:8px 12px; opacity:.95; background:#000; color:#fff; }
+      /* Production-ready header */
+      header{ position:sticky; top:0; z-index:100; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+      /* Inputs and labels match title color */
+      .auth-card .input{ color:var(--text); }
+      .auth-card .input::placeholder{ color:var(--text); opacity:.6; }
+      .auth-card .label{ color:var(--text); }
+      /* Light yellow background for the email input field */
+      .auth-card #email{ background:#fffbe6; }
+      /* Light yellow background for the password input field */
+      .auth-card #password{ background:#fffbe6; }
+      /* Layout: place card closer to header */
+      html, body{ height:100%; }
+      main{ display:flex; align-items:flex-start; justify-content:center; padding-top: 16px; }
+      .auth-card{ margin: 0 auto !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container center">
+  <div class="logo-band" style="
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+  ">
+    <!-- Logo -->
+    <img src="/assets/bungoma-logo.png"
+         alt="Bungoma County Assembly"
+         onerror="this.src='/assets/bungoma-logo.png'"
+         style="width:72px; height:72px; object-fit:contain;" />
+
+    <!-- Tagline -->
+    <p style="
+      font-family: serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: #060cc3;
+      margin-top: 8px;
+      text-align: center;
+    ">
+      Our Heritage Our Health
+    </p>
+
+    <!-- System Title -->
+    <h1 class="title" style="
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: #0615bc;
+      margin-top: 8px;
+    ">
+      Bungoma County Assembly Leave Management System
+    </h1>
+  </div>
+</div>
+
+
+
+
+    </header>
+
+    <main>
+      <section class="container auth-card">
+        <div class="card">
+          <div class="card-body">
+            <form id="login-form" class="stack" autocomplete="on" aria-label="Login form">
+              <div class="field">
+                <label class="label" for="email">Email</label>
+              <input id="email" class="input" type="email" autocomplete="username" required aria-required="true" />
+              </div>
+              <div class="field">
+                <label class="label" for="password">Password</label>
+                <input id="password" class="input" type="password" placeholder="••••••••" autocomplete="current-password" required aria-required="true" minlength="6" />
+              </div>
+              <button class="btn" type="submit" aria-label="Login to your account">Login</button>
+              <div id="message-box" role="status" aria-live="polite"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer muted">© 2025 Bungoma County Assembly</footer>
+
+    <script type="module">
+      import { apiPost } from '/js/utils.js';
+      import { saveAuth } from '/js/auth.js';
+
+      const form = document.getElementById('login-form');
+      const box = document.getElementById('message-box');
+      form?.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        // Basic validation
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value;
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if(!email || !emailOk){
+          box.textContent = 'Please enter a valid email address.';
+          box.className = 'err'; box.style.display = 'block';
+          return;
+        }
+        if(!password || password.length < 6){
+          box.textContent = 'Password must be at least 6 characters.';
+          box.className = 'err'; box.style.display = 'block';
+          return;
+        }
+        box.style.display = 'none';
+        try{
+          const data = await apiPost('/auth/login', { email, password });
+          saveAuth(data);
+          const role = String(data?.user?.role || '').toLowerCase();
+          if(['hr','admin','administrator','hr admin','hr_admin'].includes(role)){
+            location.href = '/pages/manage_leaves.html';
+          } else if(['department head','department_head','supervisor','manager'].includes(role)){
+            location.href = '/pages/department_head.html';
+          } else {
+            location.href = '/pages/dashboard.html';
+          }
+        }catch(ex){
+          box.textContent = ex.message || 'Login failed';
+          box.className = 'err'; box.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+  </html>
+
