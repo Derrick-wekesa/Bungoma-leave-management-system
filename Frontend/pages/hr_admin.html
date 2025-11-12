@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    
+
+    <!-- Base Styles -->
+    <link rel="stylesheet" href="/css/main.css" />
+    <link rel="stylesheet" href="/css/dashboard.css" />
+
+    
+    <!--  Extra Modern Reset and Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* ---------- Responsive HR Admin Dashboard ---------- */
+
+      body {
+        background: #f9fafb;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #222;
+      }
+
+      /* below card actions (logout button) */
+      .below-actions{ margin-top:.9rem; display:flex; justify-content:center }
+      .below-actions .btn{ background:#0b3b7a; color:#fff; border:none; border-radius:10px; padding:.6rem 1rem; font-weight:600 }
+      .below-actions .btn:hover{ filter:brightness(1.06) }
+
+      /* entrance animation */
+      @keyframes riseIn{ from{ opacity:0; transform:translateY(8px) } to{ opacity:1; transform:none } }
+
+      header.app-header{ background:#0b162a; color:#fff; box-shadow:0 2px 8px rgba(0,0,0,.1) }
+      header .brand span{ font-weight:700; color:#fff }
+      nav.nav-links{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+      .role-badge{ background:rgba(255,255,255,.14); color:#fff; padding:.35rem .6rem; border-radius:999px; font-weight:600; font-size:.85rem }
+      nav.nav-links button{ background:transparent; border:1px solid rgba(255,255,255,.28); color:#fff; font-weight:600; cursor:pointer; padding:.45rem .75rem; border-radius:8px; transition: all .18s ease }
+      nav.nav-links button:hover{ background:rgba(255,255,255,.15) }
+      .btn.small{ padding:.4rem .6rem; font-size:.9rem }
+
+      main.page{ margin-top:1.25rem; display:flex; flex-direction:column; gap:1rem }
+
+      h1.title {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #1b4d3e;
+        text-align: center;
+      }
+
+      /* ---------- Summary + Filter Bar ---------- */
+      .summary-filter {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        background: #fff;
+        padding: 1rem 1.2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .summary-cards {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .summary-card {
+        background: #f1f5f9;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        min-width: 100px;
+        text-align: center;
+        transition: background 0.2s, transform 0.1s;
+        cursor: pointer;
+      }
+
+      .summary-card:hover {
+        background: #e2e8f0;
+        transform: translateY(-2px);
+      }
+
+      .summary-card.active {
+        background: #1b4d3e;
+        color: #fff;
+      }
+
+      .summary-card span {
+        display: block;
+        font-size: 0.85rem;
+        color: #444;
+      }
+
+      .summary-card strong {
+        font-size: 1.1rem;
+        color: #1b4d3e;
+      }
+
+      .summary-card.active strong,
+      .summary-card.active span {
+        color: #fff;
+      }
+
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .filter-bar input {
+        padding: 0.5rem 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        width: 220px;
+      }
+
+      .filter-bar input:focus {
+        outline: none;
+        border-color: #1b4d3e;
+        box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.2);
+      }
+
+      /* ---------- Table Styling ---------- */
+      .card{ background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.06); overflow:hidden; animation:riseIn .28s ease both }
+      
+      .card-body {
+        padding: 1rem;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+        min-width: 750px;
+      }
+
+      thead {
+        background: #1b4d3e;
+        color: #fff;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 0.75rem;
+        border-bottom: 1px solid #e5e7eb;
+        white-space: nowrap;
+      }
+
+      th {
+        font-weight: 600;
+      }
+
+      tr:hover{ background:#f5f6f8 }
+
+      .btn-approve,
+      .btn-reject {
+        border: none;
+        padding: 0.4rem 0.7rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        color: #fff;
+      }
+
+      .btn-approve {
+        background-color: #28a745;
+      }
+
+      .btn-reject {
+        background-color: #dc3545;
+      }
+
+      .btn-approve:hover {
+        background-color: #218838;
+      }
+
+      .btn-reject:hover {
+        background-color: #c82333;
+      }
+
+      /* ---------- Responsive Design ---------- */
+      @media (max-width: 1024px) {
+        h1.title {
+          font-size: 1.3rem;
+        }
+
+        .filter-bar input {
+          width: 180px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .summary-filter {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .summary-cards {
+          justify-content: space-between;
+        }
+
+        table {
+          font-size: 0.85rem;
+          min-width: 600px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        h1.title {
+          font-size: 1.1rem;
+        }
+
+        .summary-cards {
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+
+        .filter-bar input {
+          width: 100%;
+        }
+
+        table {
+          min-width: 500px;
+        }
+
+        td,
+        th {
+          padding: 0.6rem;
+        }
+      }
+
+      /* Reject Modal + Overlay */
+      .modal-overlay{ position:fixed; inset:0; background:rgba(0,0,0,.46); opacity:0; transition:opacity .15s ease; z-index:60 }
+      .modal-overlay.open{ opacity:1 }
+      .modal-overlay[hidden]{ display:none }
+      .modal{ position:fixed; inset:0; display:grid; place-items:center; z-index:70; opacity:0; transform:scale(.98); transition:opacity .18s ease, transform .18s ease }
+      .modal.open{ opacity:1; transform:none }
+      .modal[hidden]{ display:none }
+      .modal-card{ background:#fff; border-radius:14px; box-shadow:0 20px 40px rgba(0,0,0,.22); width:min(560px,calc(100% - 2rem)); padding:1rem }
+      .modal-card h2{ margin:0 0 .25rem 0; font-weight:700; color:#1b4d3e; font-size:1.1rem }
+      .modal-card p.muted{ color:#6b7280; margin:0 0 .5rem 0; font-size:.9rem }
+      .modal-card textarea{ width:100%; border:1px solid #e5e7eb; border-radius:10px; padding:.6rem .75rem; font-size:.95rem; resize:vertical; min-height:90px; outline:none; transition:border-color .15s, box-shadow .15s }
+      .modal-card textarea:focus{ border-color:#1b4d3e; box-shadow:0 0 0 3px rgba(27,77,62,.2) }
+      .modal-actions{ display:flex; justify-content:flex-end; gap:.5rem; margin-top:.75rem }
+      .btn{ background:#1b4d3e; color:#fff; border:none; border-radius:10px; padding:.5rem .9rem; font-weight:600; cursor:pointer }
+      .btn:hover{ filter:brightness(1.05) }
+      .btn:focus-visible{ outline:2px solid rgba(27,77,62,.6); outline-offset:2px }
+      .btn.ghost{ background:transparent; border:1.5px solid #1b4d3e; color:#1b4d3e }
+      .btn.danger{ background:#dc2626 }
+      .btn.danger:hover{ background:#b91c1c }
+      body.modal-open{ overflow:hidden }
+      .toast{ position:fixed; right:16px; bottom:16px; background:#064e3b; color:#d1fae5; padding:.55rem .9rem; border-radius:10px; box-shadow:0 12px 30px rgba(0,0,0,.18); opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; z-index:80 }
+      .toast.show{ opacity:1; transform:none }
+
+      /* ---------- Employees Leave Status Section ---------- */
+      .leave-status-section{ background:#fff; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,.06); padding:1rem 1.2rem; display:flex; flex-direction:column; gap:.9rem }
+      .leave-status-header{ display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem }
+      .leave-status-header h2{ margin:0; font-size:1.1rem; color:#1b4d3e }
+      .leave-status-search{ display:flex; align-items:center; gap:.5rem }
+      .leave-status-search input{ padding:.5rem .75rem; border:1px solid #d1d5db; border-radius:8px; font-size:.9rem; width:260px }
+      .leave-status-search input:focus{ outline:none; border-color:#1b4d3e; box-shadow:0 0 0 2px rgba(27,77,62,.2) }
+      .status-grid{ display:grid; grid-template-columns:1fr; gap:.9rem }
+      .status-card{ border-radius:12px; padding: .9rem; box-shadow:0 1px 4px rgba(0,0,0,.06) }
+      .status-card.on{ background:#ecfdf5; /* light green */ }
+      .status-card.off{ background:#f3f4f6; /* light gray */ }
+      .status-card .card-title{ display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem }
+      .status-card .card-title h3{ margin:0; font-size:1rem; color:#064e3b }
+      .status-card.off .card-title h3{ color:#374151 }
+      .badge{ display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:22px; padding:0 .4rem; border-radius:999px; background:#065f46; color:#ecfdf5; font-weight:700; font-size:.8rem }
+      .status-card.off .badge{ background:#374151; color:#f9fafb }
+      .status-card .table-wrap{ overflow-x:auto }
+      .status-card table{ width:100%; border-collapse:collapse; min-width:460px }
+      .status-card thead{ background:transparent; color:#111827 }
+      .status-card th, .status-card td{ padding:.55rem .6rem; border-bottom:1px solid #e5e7eb; font-size:.9rem }
+      .status-card tbody tr:hover{ background:rgba(0,0,0,.03) }
+      /* Zebra rows for all tables */
+      table tbody tr:nth-child(even){ background:#f9fafb }
+      table tbody tr:hover{ background:#f1f5f9 }
+      /* When sidebar is hidden, remove left offset paddings/margins */
+      body.sidebar-hidden #content-wrap{ margin-left:0 !important }
+      body.sidebar-hidden #global-toolbar{ padding-left:0 !important }
+      body.sidebar-hidden #page-footer{ padding-left:0 !important }
+      @media (max-width: 900px){ .status-grid{ grid-template-columns:1fr } .leave-status-search input{ width:100% } }
+      /* Print: only show the reports section content for filing */
+      @media print{
+        #topbar, #global-toolbar, #hr-sidebar, #page-footer, .below-actions { display:none !important }
+        body{ background:#fff }
+        #content-wrap{ margin:0 !important }
+        #summary-filter-section, #leave-requests-section, #leave-status-section{ display:none !important }
+        #reports-section{ display:block !important; box-shadow:none !important }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Header -->
+    <header class="hidden" aria-label="Top navigation bar">
+      <div class="container nav">
+        <a class="brand" href="/">
+          <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" />
+          <title>Leave Management System</title>
+        </a>
+      <h1 class="header-title">Bungoma Leave Management System</h1>
+      </div>
+    </header>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Topbar -->
+    <header id="topbar" class="sticky top-0 z-50 bg-slate-900 text-white shadow">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="h-16 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button id="sidebar-open" class="md:hidden inline-flex items-center justify-center rounded-md p-2 text-white/80 hover:bg-white/10" aria-label="Open sidebar" aria-controls="hr-sidebar" aria-expanded="false">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <img class="h-9 w-9 rounded bg-white" src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" />
+            <h1 class="text-lg sm:text-xl font-semibold">HR Admin Dashboard – Leave Management</h1>
+          </div>
+          <button id="logout-btn-top" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-red-500 hover:bg-red-600 text-white shadow-sm">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17l5-5-5-5v3H9v4h7v3z"/><path d="M4 4h7v2H6v12h5v2H4a2 2 0 01-2-2V6a2 2 0 012-2z"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global search toolbar -->
+    <section id="global-toolbar" class="bg-slate-50 border-b border-slate-200 md:pl-72">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex justify-center">
+          <div class="relative w-full md:w-2/3 lg:w-1/2">
+            <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            <input id="global-search" type="text" placeholder="Search by employee, department, or leave type…" class="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sidebar -->
+    <aside id="hr-sidebar" class="fixed top-16 left-0 z-40 h-[calc(100vh-4rem)] w-72 overflow-y-auto -translate-x-full md:translate-x-0 transition-transform duration-200 bg-white border-r border-gray-200 flex flex-col">
+      <div class="flex items-center gap-3 px-4 py-4 border-b border-gray-200">
+        <div class="leading-tight">
+          <p class="text-sm text-gray-500">Bungoma Leave Management</p>
+        </div>
+        <button id="sidebar-hide" class="ml-auto inline-flex items-center justify-center rounded-md p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100" aria-label="Hide sidebar">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 12h12M6 12l4-4m-4 4l4 4"/></svg>
+        </button>
+      </div>
+      <div class="px-4 py-4 border-b border-gray-100">
+        <p class="text-xs text-gray-500">Welcome</p>
+        <p id="sidebar-username" class="text-sm font-semibold text-gray-800 truncate">HR Admin</p>
+      </div>
+      <nav class="flex-1 overflow-y-auto px-2 py-3">
+        <ul class="space-y-1">
+          <li>
+            <a href="#requests-table" class="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:text-emerald-700 hover:bg-emerald-50">
+              <svg class="h-5 w-5 text-gray-400 group-hover:text-emerald-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6a2 2 0 012-2h5v4h7v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"/><path d="M14 4l5 5h-5V4z"/></svg>
+              <span>Leave Requests</span>
+            </a>
+          </li>
+          <li>
+            <a href="#leave-status-title" class="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:text-emerald-700 hover:bg-emerald-50">
+              <svg class="h-5 w-5 text-gray-400 group-hover:text-emerald-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3a1 1 0 011 1v1h7a2 2 0 012 2v3H4V7a2 2 0 012-2h3V4a1 1 0 011-1zM4 11h16v6a2 2 0 01-2 2H6a2 2 0 01-2-2v-6z"/></svg>
+              <span>Employees Leave Status</span>
+            </a>
+          </li>
+          <li>
+            <a href="#reports-section" class="group flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:text-emerald-700 hover:bg-emerald-50">
+              <svg class="h-5 w-5 text-gray-400 group-hover:text-emerald-600" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 4h18v2H3zM3 9h18v2H3zM3 14h18v2H3zM3 19h18v2H3z"/></svg>
+              <span>Reports & Exports</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <!-- Sidebar footer removed (logout moved to topbar) -->
+    </aside>
+
+    <!-- Mobile top bar hidden (replaced by topbar above) -->
+    <header class="hidden">
+      <div class="flex items-center justify-between px-4 h-14">
+        <button id="sidebar-open-hidden" class="inline-flex items-center justify-center rounded-md p-2 text-gray-600 hover:bg-gray-100" aria-label="Open sidebar" aria-controls="hr-sidebar" aria-expanded="false">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <img class="h-8 w-8 rounded bg-white" src="/assets/bungoma-logo.png" alt="" />
+          <span class="text-sm font-semibold text-emerald-700">HR Admin</span>
+        </div>
+        <span class="w-6"></span>
+      </div>
+    </header>
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 hidden md:hidden"></div>
+
+    <!-- Main Content -->
+    <div id="content-wrap" class="md:ml-72">
+    <main class="container page">
+
+      <!-- Summary cards -->
+      <section id="summary-filter-section" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="summary-card group flex items-center justify-between rounded-xl bg-white ring-1 ring-slate-200 p-4 shadow-sm hover:shadow-md transition" data-filter="all">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-lg bg-slate-100 text-slate-700 grid place-items-center group-hover:bg-slate-200 transition">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v2H4zM4 9h16v2H4zM4 14h16v2H4zM4 19h16v2H4z"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-slate-500">All</p>
+                <p id="count-all" class="text-xl font-semibold text-slate-800">0</p>
+              </div>
+            </div>
+            <span class="text-slate-400 text-xs">View</span>
+          </div>
+          <div class="summary-card group flex items-center justify-between rounded-xl bg-white ring-1 ring-amber-200 p-4 shadow-sm hover:shadow-md transition" data-filter="pending">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-lg bg-amber-50 text-amber-700 grid place-items-center group-hover:bg-amber-100 transition">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 8v5l4 2"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-amber-700">Pending</p>
+                <p id="count-pending" class="text-xl font-semibold text-amber-800">0</p>
+              </div>
+            </div>
+            <span class="text-amber-500 text-xs">Filter</span>
+          </div>
+          <div class="summary-card group flex items-center justify-between rounded-xl bg-white ring-1 ring-emerald-200 p-4 shadow-sm hover:shadow-md transition" data-filter="approved">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center group-hover:bg-emerald-100 transition">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-emerald-700">Approved</p>
+                <p id="count-approved" class="text-xl font-semibold text-emerald-800">0</p>
+              </div>
+            </div>
+            <span class="text-emerald-500 text-xs">Filter</span>
+          </div>
+          <div class="summary-card group flex items-center justify-between rounded-xl bg-white ring-1 ring-rose-200 p-4 shadow-sm hover:shadow-md transition" data-filter="rejected">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-lg bg-rose-50 text-rose-700 grid place-items-center group-hover:bg-rose-100 transition">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
+              </div>
+              <div>
+                <p class="text-xs text-rose-700">Rejected</p>
+                <p id="count-rejected" class="text-xl font-semibold text-rose-800">0</p>
+              </div>
+            </div>
+            <span class="text-rose-500 text-xs">Filter</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Employees Leave Status -->
+      <section id="leave-status-section" class="leave-status-section mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6" aria-labelledby="leave-status-title">
+        <div class="leave-status-header">
+          <h2 id="leave-status-title">Employees Leave Status</h2>
+        </div>
+
+        <div class="status-grid">
+          <!-- On Leave -->
+          <div class="status-card on" aria-labelledby="on-leave-title">
+            <div class="card-title">
+              <h3 id="on-leave-title">🟢 Employees Currently on Leave</h3>
+              <span class="badge" id="on-leave-count">0</span>
+            </div>
+            <div class="table-wrap">
+              <table aria-label="Employees currently on leave table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Leave Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                  </tr>
+                </thead>
+                <tbody id="on-leave-tbody">
+                  <tr><td colspan="5" class="muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Not On Leave -->
+          <div class="status-card off" aria-labelledby="off-leave-title">
+            <div class="card-title">
+              <h3 id="off-leave-title">⚪ Employees Not on Leave</h3>
+              <span class="badge" id="off-leave-count">0</span>
+            </div>
+            <div class="table-wrap">
+              <table aria-label="Employees not on leave table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Department</th>
+                  </tr>
+                </thead>
+                <tbody id="off-leave-tbody">
+                  <tr><td colspan="2" class="muted">Loading...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Leave Requests Table -->
+      <div id="leave-requests-section" class="card mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6">
+        <div class="card-body">
+          <div class="table-wrap">
+            <table id="requests-table" aria-label="Leave requests table" class="min-w-full rounded-lg overflow-hidden">
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="requests-tbody">
+                <!-- Dynamic rows populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reports & Exports -->
+      <div id="reports-section" class="card mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-6 hidden">
+        <div class="card-body">
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label for="rep-start" class="block text-xs text-slate-500">Start date</label>
+                <input id="rep-start" type="date" class="rounded-md border border-slate-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="rep-end" class="block text-xs text-slate-500">End date</label>
+                <input id="rep-end" type="date" class="rounded-md border border-slate-300 px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="rep-dept" class="block text-xs text-slate-500">Department</label>
+                <select id="rep-dept" class="rounded-md border border-slate-300 px-2 py-1 text-sm min-w-[180px] focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">All</option>
+                </select>
+              </div>
+              <div>
+                <label for="rep-status" class="block text-xs text-slate-500">Status</label>
+                <select id="rep-status" class="rounded-md border border-slate-300 px-2 py-1 text-sm min-w-[160px] focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="">All</option>
+                  <option value="pending">Pending</option>
+                  <option value="recommended">Recommended</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                </select>
+              </div>
+              <div class="ml-auto flex flex-wrap gap-2">
+                <button id="rep-export-csv" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-sm">Export CSV</button>
+                <button id="rep-export-xlsx" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-sm">Export Excel</button>
+                <button id="rep-export-pdf" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-slate-700 hover:bg-slate-800 text-white shadow-sm">Export PDF</button>
+                <button id="rep-preview" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Preview</button>
+                <button id="rep-print" class="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 shadow-sm">Print</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-xl ring-1 ring-slate-200 p-4 bg-white">
+                <h3 class="text-sm font-semibold text-slate-700 mb-2">Monthly Summary</h3>
+                <div class="overflow-x-auto">
+                  <table class="min-w-full text-sm">
+                    <thead><tr class="text-slate-500"><th class="text-left py-1 pr-4">Month</th><th class="text-left py-1">Count</th></tr></thead>
+                    <tbody id="rep-monthly"></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="rounded-xl ring-1 ring-slate-200 p-4 bg-white">
+                <h3 class="text-sm font-semibold text-slate-700 mb-2">Status Overview</h3>
+                <div class="flex gap-4 text-sm">
+                  <div><div class="text-slate-500">Pending</div><div id="rep-pending" class="text-xl font-semibold">0</div></div>
+                  <div><div class="text-slate-500">Approved</div><div id="rep-approved" class="text-xl font-semibold">0</div></div>
+                  <div><div class="text-slate-500">Rejected</div><div id="rep-rejected" class="text-xl font-semibold">0</div></div>
+                </div>
+                <div class="mt-3 text-xs text-slate-500">Outstanding pending requests are included above.</div>
+              </div>
+              <div class="rounded-xl ring-1 ring-slate-200 p-4 bg-white">
+                <h3 class="text-sm font-semibold text-slate-700 mb-2">Department Totals</h3>
+                <div class="overflow-x-auto">
+                  <table class="min-w-full text-sm">
+                    <thead><tr class="text-slate-500"><th class="text-left py-1 pr-4">Department</th><th class="text-left py-1">Count</th></tr></thead>
+                    <tbody id="rep-dept-totals"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl ring-1 ring-slate-200 p-4 bg-white">
+              <h3 class="text-sm font-semibold text-slate-700 mb-2">Leave Balances Snapshot (by employee, in selected range)</h3>
+              <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                  <thead><tr class="text-slate-500"><th class="text-left py-1 pr-4">Employee</th><th class="text-left py-1">Total Days</th></tr></thead>
+                  <tbody id="rep-balances"><tr><td class="py-1 text-slate-500" colspan="2">Load a preview to calculate balances</td></tr></tbody>
+                </table>
+              </div>
+              <div class="mt-2 text-xs text-slate-500">Calculated from the filtered preview dataset using the Days column. For official balances against policy limits, integrate with HR policy rules.</div>
+            </div>
+
+            <div class="rounded-xl ring-1 ring-slate-200 bg-white">
+              <div class="p-3 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-700">Preview</h3>
+                <span class="text-xs text-slate-500">Print will render this section</span>
+              </div>
+              <div class="p-3 overflow-x-auto">
+                <table id="rep-table" class="min-w-full text-sm">
+                  <thead id="rep-head"></thead>
+                  <tbody id="rep-body"><tr><td class="py-2 text-slate-500">No preview loaded</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Below-card actions -->
+    <div class="container below-actions hidden">
+      <button id="logout-btn-bottom" class="btn" aria-label="Logout">Logout</button>
+    </div>
+
+    <!-- Reject Modal (overlay + dialog) -->
+    <div id="reject-overlay" class="modal-overlay" hidden></div>
+    <div id="reject-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="reject-title" aria-describedby="reject-desc" hidden>
+      <div class="modal-card">
+        <h2 id="reject-title">Reject Leave Request</h2>
+        <p id="reject-desc" class="muted">Provide a short reason for rejecting this request.</p>
+        <form id="reject-form">
+          <textarea id="reject-reason" placeholder="Enter rejection reason..." required></textarea>
+          <div class="modal-actions">
+            <button type="button" class="btn ghost" id="reject-cancel">Cancel</button>
+            <button type="submit" class="btn danger" id="reject-submit">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- HR Action Modal (recommend/reject) -->
+    <div id="hract-overlay" class="modal-overlay" hidden></div>
+    <div id="hract-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="hract-title" aria-describedby="hract-desc" hidden>
+      <div class="modal-card">
+        <h2 id="hract-title">Confirm Action</h2>
+        <p id="hract-desc" class="muted">Are you sure you want to perform this action?</p>
+        <form id="hract-form">
+          <textarea id="hract-comment" placeholder="Add any additional comments..." ></textarea>
+          <p id="hract-error" class="muted" style="color:#dc2626; display:none; margin:.35rem 0 0"></p>
+          <div class="modal-actions">
+            <button type="button" class="btn ghost" id="hract-cancel">Cancel</button>
+            <button type="submit" class="btn" id="hract-submit">Confirm</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Modal JS -->
+    <script type="module">
+      import { apiPut } from '/js/utils.js';
+
+      const overlay = document.getElementById('reject-overlay');
+      const modal = document.getElementById('reject-modal');
+      const form = document.getElementById('reject-form');
+      const textarea = document.getElementById('reject-reason');
+      const cancelBtn = document.getElementById('reject-cancel');
+      const toast = document.getElementById('toast');
+      const submitBtn = document.getElementById('reject-submit');
+      let currentId = null;
+
+      function showToast(msg){
+        toast.textContent = msg || '';
+        toast.hidden = false;
+        requestAnimationFrame(()=> toast.classList.add('show'));
+        setTimeout(()=>{ toast.classList.remove('show'); setTimeout(()=> toast.hidden = true, 200); }, 2000);
+      }
+
+      function openModal(id){
+        currentId = id;
+        overlay.hidden = false; modal.hidden = false;
+        requestAnimationFrame(()=>{ overlay.classList.add('open'); modal.classList.add('open'); });
+        document.body.classList.add('modal-open');
+        textarea.value = '';
+        textarea.focus();
+      }
+
+      function closeModal(){
+        overlay.classList.remove('open'); modal.classList.remove('open');
+        setTimeout(()=>{ overlay.hidden = true; modal.hidden = true; document.body.classList.remove('modal-open'); currentId = null; }, 150);
+      }
+
+      // Clicks & keys
+      overlay.addEventListener('click', closeModal);
+      cancelBtn.addEventListener('click', closeModal);
+      document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+      // Focus trap in modal
+      const focusableSel = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+      document.addEventListener('keydown', (e)=>{
+        if(modal.hidden || e.key !== 'Tab') return;
+        const nodes = modal.querySelectorAll(focusableSel); if(!nodes.length) return;
+        const first = nodes[0]; const last = nodes[nodes.length-1];
+        if(e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+        else if(!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+      });
+
+      // Submit rejection
+      form.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const comments = textarea.value.trim();
+        if(!comments){ textarea.focus(); return; }
+        try{
+          submitBtn.disabled = true;
+          await apiPut(`/leave/reject/${currentId}`, { comments });
+          closeModal();
+          showToast('Leave request rejected successfully');
+          if(window.refreshRequests){ await window.refreshRequests(); }
+          else { window.dispatchEvent(new Event('requests:refresh')); }
+        }catch(ex){ showToast(ex.message || 'Failed to reject'); }
+        finally{ submitBtn.disabled = false; }
+      });
+
+      // Expose to admin.js click handler
+      window.openRejectModal = openModal;
+    </script>
+
+    <!-- HR Action Modal JS -->
+    <script type="module">
+      import { apiPut } from '/js/utils.js';
+
+      const hrOverlay = document.getElementById('hract-overlay');
+      const hrModal = document.getElementById('hract-modal');
+      const hrForm = document.getElementById('hract-form');
+      const hrTextarea = document.getElementById('hract-comment');
+      const hrCancel = document.getElementById('hract-cancel');
+      const hrSubmit = document.getElementById('hract-submit');
+      const hrTitle = document.getElementById('hract-title');
+      const hrDesc = document.getElementById('hract-desc');
+      const hrErr = document.getElementById('hract-error');
+      const hrToast = document.getElementById('toast');
+
+      let hrCurrentId = null;
+      let hrAction = 'approve';
+
+      function showToast(msg){
+        hrToast.textContent = msg || '';
+        hrToast.hidden = false;
+        requestAnimationFrame(()=> hrToast.classList.add('show'));
+        setTimeout(()=>{ hrToast.classList.remove('show'); setTimeout(()=> hrToast.hidden = true, 200); }, 2000);
+      }
+
+      function openHrModal(action, id){
+        hrCurrentId = id;
+        hrAction = (action === 'reject') ? 'reject' : 'approve';
+        hrErr.style.display = 'none';
+        hrErr.textContent = '';
+        if(hrAction === 'reject'){
+          hrTitle.textContent = 'Reject Leave';
+          hrDesc.textContent = 'Please provide a reason for rejecting this leave request.';
+          hrSubmit.disabled = true;
+          hrTextarea.oninput = ()=>{
+            const has = (hrTextarea.value||'').trim().length>0;
+            if(has) { hrErr.style.display = 'none'; }
+            hrSubmit.disabled = !has;
+          };
+          hrErr.textContent = 'Please enter a reason to enable Confirm.';
+          hrErr.style.display = 'block';
+        } else {
+          hrTitle.textContent = 'Recommend Leave';
+          hrDesc.textContent = 'Are you sure you want to recommend this leave request to the Clerk?';
+          hrSubmit.disabled = false;
+          hrTextarea.oninput = null;
+        }
+        hrTextarea.value = '';
+        hrOverlay.hidden = false; hrModal.hidden = false;
+        requestAnimationFrame(()=>{ hrOverlay.classList.add('open'); hrModal.classList.add('open'); });
+        document.body.classList.add('modal-open');
+        setTimeout(()=>{ try{ hrTextarea.focus(); }catch{} }, 50);
+      }
+
+      function closeHrModal(){
+        hrOverlay.classList.remove('open'); hrModal.classList.remove('open');
+        setTimeout(()=>{ hrOverlay.hidden = true; hrModal.hidden = true; document.body.classList.remove('modal-open'); hrCurrentId = null; }, 150);
+      }
+
+      hrOverlay.addEventListener('click', closeHrModal);
+      hrCancel.addEventListener('click', closeHrModal);
+      document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && !hrModal.hidden) closeHrModal(); });
+
+      const hrFocusableSel = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+      document.addEventListener('keydown', (e)=>{
+        if(hrModal.hidden || e.key !== 'Tab') return;
+        const nodes = hrModal.querySelectorAll(hrFocusableSel); if(!nodes.length) return;
+        const first = nodes[0]; const last = nodes[nodes.length-1];
+        if(e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+        else if(!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+      });
+
+      hrForm.addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const comments = (hrTextarea.value||'').trim();
+        if(hrAction === 'reject' && !comments){ hrTextarea.focus(); return; }
+        try{
+          hrSubmit.disabled = true;
+          if(hrAction === 'reject'){
+            await apiPut(`/leave/hr_recommend/${hrCurrentId}`, { decision: 'reject', comments });
+            showToast('Leave request rejected successfully');
+          } else {
+            await apiPut(`/leave/hr_recommend/${hrCurrentId}`, { decision: 'approve', comments });
+            showToast('Leave successfully recommended.');
+          }
+          closeHrModal();
+          if(window.refreshRequests){ await window.refreshRequests(); }
+          else { window.dispatchEvent(new Event('requests:refresh')); }
+        }catch(ex){ showToast(ex.message || 'Action failed'); }
+        finally{ hrSubmit.disabled = false; }
+      });
+
+      // Expose to admin.js click handler
+      window.openHrActionModal = openHrModal;
+    </script>
+
+    <script>
+      (function(){
+        const sidebar = document.getElementById('hr-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        const openBtn = document.getElementById('sidebar-open');
+        const hideBtn = document.getElementById('sidebar-hide');
+        const isDesktop = ()=> window.matchMedia('(min-width: 768px)').matches;
+
+        function openSidebar(){
+          sidebar.classList.remove('-translate-x-full');
+          document.body.classList.remove('sidebar-hidden');
+          if(!isDesktop()){
+            backdrop.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+          }
+          // hide hamburger on desktop when sidebar visible
+          openBtn?.classList.add('md:hidden');
+          openBtn?.classList.remove('md:inline-flex');
+          localStorage.setItem('sidebarCollapsed','0');
+        }
+
+        function closeSidebar(){
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+          document.body.classList.remove('overflow-hidden');
+          document.body.classList.add('sidebar-hidden');
+          // show hamburger on desktop so user can reopen
+          openBtn?.classList.remove('md:hidden');
+          openBtn?.classList.add('md:inline-flex');
+          localStorage.setItem('sidebarCollapsed','1');
+        }
+
+        openBtn?.addEventListener('click', openSidebar);
+        hideBtn?.addEventListener('click', (e)=>{ e.preventDefault(); closeSidebar(); });
+        backdrop?.addEventListener('click', closeSidebar);
+        window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeSidebar(); });
+
+        // Restore collapsed state
+        const pref = localStorage.getItem('sidebarCollapsed');
+        if(pref === '1'){
+          closeSidebar();
+        } else {
+          // ensure visible on desktop by default
+          if(isDesktop()){
+            openSidebar();
+          }
+        }
+      })();
+    </script>
+    <script>
+      (function(){
+        function showSection(which){
+          const summary = document.getElementById('summary-filter-section');
+          const req = document.getElementById('leave-requests-section');
+          const stat = document.getElementById('leave-status-section');
+          const rep = document.getElementById('reports-section');
+          if(!summary || !req || !stat || !rep) return;
+          if(which === 'requests'){
+            summary.classList.remove('hidden');
+            req.classList.remove('hidden');
+            stat.classList.add('hidden');
+            rep.classList.add('hidden');
+          } else if(which === 'leave-status'){
+            summary.classList.add('hidden');
+            req.classList.add('hidden');
+            stat.classList.remove('hidden');
+            rep.classList.add('hidden');
+          } else if(which === 'reports'){
+            summary.classList.add('hidden');
+            req.classList.add('hidden');
+            stat.classList.add('hidden');
+            rep.classList.remove('hidden');
+            try{ window.dispatchEvent(new Event('reports:show')); }catch(e){}
+          }
+          // active nav highlight
+          const links = document.querySelectorAll('#hr-sidebar nav a');
+          links.forEach(a=> a.classList.remove('bg-emerald-50','text-emerald-700'));
+          const targetHref = which === 'requests' ? '#requests-table' : (which === 'leave-status' ? '#leave-status-title' : '#reports-section');
+          const active = document.querySelector(`#hr-sidebar nav a[href="${targetHref}"]`);
+          active?.classList.add('bg-emerald-50','text-emerald-700');
+          // close mobile sidebar
+          const sidebar = document.getElementById('hr-sidebar');
+          const backdrop = document.getElementById('sidebar-backdrop');
+          if(window.matchMedia && !window.matchMedia('(min-width: 768px)').matches){
+            sidebar?.classList.add('-translate-x-full');
+            backdrop?.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+          }
+        }
+
+        const linkReq = document.querySelector('#hr-sidebar nav a[href="#requests-table"]');
+        const linkStat = document.querySelector('#hr-sidebar nav a[href="#leave-status-title"]');
+        const linkRep = document.querySelector('#hr-sidebar nav a[href="#reports-section"]');
+        linkReq?.addEventListener('click', (e)=>{ e.preventDefault(); showSection('requests'); });
+        linkStat?.addEventListener('click', (e)=>{ e.preventDefault(); showSection('leave-status'); });
+        linkRep?.addEventListener('click', (e)=>{ e.preventDefault(); showSection('reports'); });
+
+        // Apply initial state based on hash (default: requests only)
+        if(location.hash === '#leave-status-title'){ showSection('leave-status'); }
+        else if(location.hash === '#reports-section'){ showSection('reports'); }
+        else { showSection('requests'); }
+      })();
+    </script>
+    <script type="module">
+      import { API_BASE_URL } from '/config.js';
+      import { apiGet, authHeader } from '/js/utils.js';
+
+      const elStart = document.getElementById('rep-start');
+      const elEnd = document.getElementById('rep-end');
+      const elDept = document.getElementById('rep-dept');
+      const elStatus = document.getElementById('rep-status');
+      const btnCsv = document.getElementById('rep-export-csv');
+      const btnXlsx = document.getElementById('rep-export-xlsx');
+      const btnPdf = document.getElementById('rep-export-pdf');
+      const btnPreview = document.getElementById('rep-preview');
+      const btnPrint = document.getElementById('rep-print');
+      const tbodyMonthly = document.getElementById('rep-monthly');
+      const deptTotals = document.getElementById('rep-dept-totals');
+      const elPending = document.getElementById('rep-pending');
+      const elApproved = document.getElementById('rep-approved');
+      const elRejected = document.getElementById('rep-rejected');
+      const headEl = document.getElementById('rep-head');
+      const bodyEl = document.getElementById('rep-body');
+      const balEl = document.getElementById('rep-balances');
+
+      function buildQuery(){
+        const params = new URLSearchParams();
+        const s = elStart?.value || '';
+        const e = elEnd?.value || '';
+        const d = elDept?.value || '';
+        const st = elStatus?.value || '';
+        if(s) params.set('start_date', s);
+        if(e) params.set('end_date', e);
+        if(d) params.set('department_id', d);
+        if(st) params.set('status', st);
+        return params;
+      }
+
+      async function exportFile(fmt){
+        const params = buildQuery();
+        params.set('format', fmt);
+        const url = `${API_BASE_URL}/reports/export?${params.toString()}`;
+        const res = await fetch(url, { headers: { ...authHeader() } });
+        if(res.status === 200 && res.headers.get('content-type')?.includes('application/json')){
+          const j = await res.json();
+          alert(j.message || j.error || 'No data');
+          return;
+        }
+        if(!res.ok) throw new Error('Export failed');
+        const blob = await res.blob();
+        const disp = res.headers.get('Content-Disposition') || '';
+        const match = /filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i.exec(disp || '');
+        const filename = decodeURIComponent(match?.[1] || match?.[2] || `leave_report.${fmt === 'xlsx' ? 'xlsx' : fmt}`);
+        const urlObj = URL.createObjectURL(blob);
+        if(fmt === 'pdf'){
+          window.open(urlObj, '_blank');
+        } else {
+          const a = document.createElement('a'); a.href = urlObj; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+        }
+        setTimeout(()=> URL.revokeObjectURL(urlObj), 5000);
+      }
+
+      function parseCSV(text){
+        const lines = text.replace(/\r\n?/g,'\n').split('\n').filter(Boolean);
+        const rows = lines.map(line => line.match(/(?:^|,)("(?:[^"]|"")*"|[^,]*)/g)?.map(s=>{
+          const v = s.replace(/^,/, '');
+          if(v.startsWith('"') && v.endsWith('"')) return v.slice(1, -1).replace(/""/g,'"');
+          return v;
+        }) || []);
+        return rows;
+      }
+
+      async function loadPreview(){
+        const params = buildQuery();
+        params.set('format', 'csv');
+        const url = `${API_BASE_URL}/reports/export?${params.toString()}`;
+        const res = await fetch(url, { headers: { ...authHeader(), 'Accept': 'text/csv' } });
+        if(res.status === 200 && res.headers.get('content-type')?.includes('application/json')){
+          const j = await res.json();
+          headEl.innerHTML = ''; bodyEl.innerHTML = `<tr><td class="py-2 text-slate-500">${j.message || 'No data'}</td></tr>`;
+          return;
+        }
+        if(!res.ok){ headEl.innerHTML = ''; bodyEl.innerHTML = '<tr><td class="py-2 text-rose-600">Failed to load preview</td></tr>'; return; }
+        const text = await res.text();
+        const rows = parseCSV(text);
+        if(!rows.length){ headEl.innerHTML = ''; bodyEl.innerHTML = '<tr><td class="py-2 text-slate-500">No data</td></tr>'; return; }
+        const headers = rows[0];
+        headEl.innerHTML = `<tr>${headers.map(h=>`<th class=\"text-left py-2 pr-4\">${h}</th>`).join('')}</tr>`;
+        const bodyRows = rows.slice(1).slice(0, 200); // cap preview
+        bodyEl.innerHTML = bodyRows.map(r=>`<tr>${r.map(c=>`<td class=\"py-2 pr-4\">${c || ''}</td>`).join('')}</tr>`).join('');
+
+        // Balances snapshot by employee using Days column
+        try{
+          const idxEmp = headers.indexOf('Employee Name');
+          const idxDays = headers.indexOf('Days');
+          if(idxEmp !== -1 && idxDays !== -1){
+            const totals = new Map();
+            rows.slice(1).forEach(r=>{
+              const name = (r[idxEmp] || '').trim();
+              const days = parseInt(String(r[idxDays] || '0'), 10) || 0;
+              if(!name) return;
+              totals.set(name, (totals.get(name) || 0) + days);
+            });
+            const sorted = Array.from(totals.entries()).sort((a,b)=> b[1]-a[1]).slice(0, 50);
+            balEl.innerHTML = sorted.length
+              ? sorted.map(([n,d])=>`<tr><td class=\"py-1 pr-4\">${n}</td><td class=\"py-1\">${d}</td></tr>`).join('')
+              : '<tr><td class=\"py-1 text-slate-500\" colspan=\"2\">No data</td></tr>';
+          } else {
+            balEl.innerHTML = '<tr><td class=\"py-1 text-slate-500\" colspan=\"2\">Unavailable: missing columns</td></tr>';
+          }
+        }catch{ /* ignore */ }
+      }
+
+      async function refreshSummary(){
+        try{
+          const data = await apiGet('/reports/summary');
+          elPending.textContent = data.pending_count ?? 0;
+          elApproved.textContent = data.approved_count ?? 0;
+          elRejected.textContent = data.rejected_count ?? 0;
+          tbodyMonthly.innerHTML = (data.by_month || []).map(it=>`<tr><td class=\"py-1 pr-4\">${it.month}</td><td class=\"py-1\">${it.count}</td></tr>`).join('');
+          deptTotals.innerHTML = (data.department_totals || []).map(it=>`<tr><td class=\"py-1 pr-4\">${it.department}</td><td class=\"py-1\">${it.count}</td></tr>`).join('');
+        }catch(ex){
+          // ignore
+        }
+      }
+
+      async function loadDepartments(){
+        try{
+          const list = await apiGet('/admin/departments');
+          if(Array.isArray(list)){
+            elDept.innerHTML = '<option value="">All</option>' + list.map(d=>`<option value=\"${d.id}\">${d.name}</option>`).join('');
+          }
+        }catch(ex){
+          // keep only All if forbidden
+        }
+      }
+
+      btnCsv?.addEventListener('click', ()=> exportFile('csv').catch(ex=> alert(ex.message || 'Export failed')));
+      btnXlsx?.addEventListener('click', ()=> exportFile('xlsx').catch(ex=> alert(ex.message || 'Export failed')));
+      btnPdf?.addEventListener('click', ()=> exportFile('pdf').catch(ex=> alert(ex.message || 'Export failed')));
+      btnPreview?.addEventListener('click', ()=> loadPreview());
+      btnPrint?.addEventListener('click', ()=> window.print());
+
+      document.addEventListener('DOMContentLoaded', ()=>{ loadDepartments(); refreshSummary(); });
+      window.addEventListener('hashchange', ()=>{ if(location.hash === '#reports-section'){ refreshSummary(); } });
+    </script>
+    <script type="module" src="/js/admin.js"></script>
+    <footer id="page-footer" class="mt-10 py-6 text-center text-sm text-slate-500 bg-white border-t border-slate-200 md:pl-72">
+      © 2025 Bungoma County Assembly – Leave Management System
+    </footer>
+  </body>
+</html>

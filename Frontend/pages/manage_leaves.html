@@ -3,22 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>HR/Admin · Manage Leaves</title>
+    <title>Clerk Dashboard · Bungoma County Assembly</title>
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
-    <style>
-      /* Page-scoped header enlargement */
-      .app-header .nav { padding-top: 24px; padding-bottom: 24px; }
-      .app-header .brand img { width: 64px; height: 64px; }
-      .app-header .brand span { font-size: 20px; }
-    </style>
   </head>
   <body>
     <header class="app-header">
       <div class="container nav">
         <a class="brand" href="/">
           <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
-          <span>Bungoma Leave Management System</span>
+          <span>Bungoma Leave</span>
         </a>
         <nav class="nav-links">
         </nav>
@@ -26,7 +20,7 @@
     </header>
 
     <main class="container page">
-      <h1 class="title">HR/Admin - Leave Requests</h1>
+      <h1 class="title">Clerk Dashboard - Leave Requests</h1>
 
       <div class="card">
         <div class="card-body">
@@ -35,86 +29,27 @@
               <thead>
                 <tr>
                   <th>Employee</th>
-                  <th>Type</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Supervisor</th>
-                  <th>HR/Admin</th>
+                  <th>Leave Type</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="requests-tbody"></tbody>
+              <tbody id="requests-tbody">
+                <!-- Filled by JS -->
+              </tbody>
             </table>
           </div>
         </div>
       </div>
 
       <div class="section actions" style="margin-top: 16px;">
-        <button id="logout-btn-bottom" class="btn" aria-label="Logout">Logout</button>
+        <button id="logout-btn" class="btn" aria-label="Logout">Logout</button>
       </div>
     </main>
 
-    <script type="module">
-      import { API_BASE_URL } from '/config.js';
-      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
-      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
-      function requireHR(){ const a = getAuth(); const r = String(a?.user?.role||'').toLowerCase(); if(!a?.access_token || !(r==='hr'||r==='admin'||r==='administrator'||r==='manager')){ location.href='/'; return false; } return true; }
-      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
-      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-      async function apiPut(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'PUT', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-
-      function setupLogout(){
-        const topBtn = document.getElementById('logout-btn');
-        const bottomBtn = document.getElementById('logout-btn-bottom');
-        const handler = ()=>{ localStorage.removeItem('auth'); location.href='/'; };
-        topBtn?.addEventListener('click', handler);
-        bottomBtn?.addEventListener('click', handler);
-      }
-
-      function renderRows(rows){
-        const tbody = document.getElementById('requests-tbody');
-        if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" class="text-blue">No requests</td></tr>'; return; }
-        tbody.innerHTML = rows.map(r=>{
-          const sup = (r.supervisor_status||'').toLowerCase();
-          const hr = (r.hr_admin_status||'').toLowerCase();
-          const canApprove = sup==='recommended' && (hr==='pending' || !hr);
-          return `<tr>
-            <td>${r.applicant_id ?? '—'}</td>
-            <td>${r.leave_type||'—'}</td>
-            <td>${r.start_date||'—'}</td>
-            <td>${r.end_date||'—'}</td>
-            <td><span class="status ${sup}">${r.supervisor_status||'pending'}</span></td>
-            <td><span class="status ${hr}">${r.hr_admin_status||'pending'}</span></td>
-            <td class="actions">
-              ${canApprove ? `<button class="btn inline" data-action="approve" data-id="${r.id}">Approve</button>` : ''}
-              <button class="btn inline reject" data-action="reject" data-id="${r.id}">Reject</button>
-            </td>
-          </tr>`;
-        }).join('');
-      }
-
-      async function loadAll(){ const rows = await apiGet('/leave/all'); renderRows(rows); }
-
-      document.addEventListener('click', async (e)=>{
-        const btn = e.target.closest('button[data-action]');
-        if(!btn) return;
-        const id = btn.getAttribute('data-id');
-        const action = btn.getAttribute('data-action');
-        try{
-          if(action==='approve'){
-            await apiPut(`/leave/hr_approve/${id}`, {});
-            alert(`Request #${id} approved`);
-          } else if(action==='reject'){
-            const comments = prompt('Rejection reason:'); if(!comments) return;
-            await apiPut(`/leave/reject/${id}`, { comments });
-            alert(`Request #${id} rejected`);
-          }
-          await loadAll();
-        }catch(ex){ alert(ex.message||'Action failed'); }
-      });
-
-      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireHR()) return; setupLogout(); try{ await loadAll(); } catch(ex){ alert(ex.message||'Failed to load'); } });
-    </script>
+    <script type="module" src="/js/admin.js"></script>
   </body>
   </html>
 

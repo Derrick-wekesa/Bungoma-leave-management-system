@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin · User Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <header class="bg-white shadow">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between gap-4">
+        <a class="flex items-center gap-3" href="/">
+          <img src="/assets/bungoma-logo.png" alt="Bungoma" class="w-10 h-10 object-contain" onerror="this.src='/assets/logo.svg'" />
+          <span class="text-lg font-semibold text-gray-800">Admin · User Management</span>
+        </a>
+        <nav class="flex items-center gap-2">
+          <a href="#" class="inline-flex items-center rounded-md bg-emerald-600 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500" id="nav-users">Users</a>
+          <a href="#" class="inline-flex items-center rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100" id="nav-depts">Departments</a>
+          <button id="logout-btn" class="inline-flex items-center rounded-md bg-gray-800 px-3 py-2 text-sm font-medium text-white hover:bg-gray-700">Logout</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+      <div id="users-panel">
+      <section class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="flex gap-2">
+          <input id="search-input" type="search" placeholder="Search by name or email" class="w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2" />
+          <select id="role-filter" class="rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 px-3 py-2">
+            <option value="">All roles</option>
+            <option value="admin">Admin</option>
+            <option value="administrator">Administrator</option>
+            <option value="hr">HR</option>
+            <option value="manager">Manager</option>
+            <option value="department head">Department Head</option>
+            <option value="supervisor">Supervisor</option>
+            <option value="clerk">Clerk</option>
+            <option value="employee">Employee</option>
+          </select>
+        </div>
+        <div class="flex justify-start md:justify-end">
+          <button id="add-user-btn" class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Add User</button>
+          <button id="add-department-btn" class="inline-flex items-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2">Add Department</button>
+        </div>
+      </section>
+
+      <section class="bg-white shadow-sm ring-1 ring-gray-200 rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-gray-200 bg-white"></tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+
+      <!-- Departments panel (hidden by default) -->
+      <div id="departments-panel" class="hidden">
+        <section class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="flex gap-2">
+            <input id="search-dept" type="search" placeholder="Search by department name" class="w-full rounded-md border-gray-300 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 px-3 py-2" />
+          </div>
+          <div class="flex items-center justify-start md:justify-end gap-2 text-sm text-gray-600">
+            <span id="dept-summary" class="hidden"></span>
+          </div>
+        </section>
+
+        <section class="bg-white shadow-sm ring-1 ring-gray-200 rounded-lg overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200" aria-label="Departments table">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Department</th>
+                  <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Description</th>
+                  <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Employees</th>
+                </tr>
+              </thead>
+              <tbody id="dept-tbody" class="divide-y divide-gray-200 bg-white"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3 border-t bg-gray-50 flex items-center justify-between text-sm">
+            <div class="text-gray-600" id="dept-page-info"></div>
+            <div class="flex items-center gap-1" id="dept-pager"></div>
+          </div>
+        </section>
+      </div>
+
+      <p id="status-msg" class="hidden mt-3 text-sm"></p>
+    </main>
+
+    <!-- Add/Edit Modal -->
+    <div id="user-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-lg rounded-lg bg-white shadow-lg">
+        <div class="flex items-center justify-between border-b px-4 py-3">
+          <h3 id="user-modal-title" class="text-lg font-semibold">Add User</h3>
+          <button data-close class="text-gray-500 hover:text-gray-800">✕</button>
+        </div>
+        <form id="user-form" class="px-4 py-4 space-y-3">
+          <input type="hidden" id="user-id" />
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Name</label>
+            <input id="user-name" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required minlength="2" />
+            <p id="err-name" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Email</label>
+            <input id="user-email" type="email" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required />
+            <p id="err-email" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Role</label>
+            <select id="user-role" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+              <option value="admin">Admin</option>
+              <option value="hr">HR/Admin</option>
+              <option value="manager">Manager</option>
+              <option value="department head">Department Head</option>
+              <option value="supervisor">Supervisor</option>
+              <option value="clerk">Clerk</option>
+              <option value="employee" selected>Employee</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Department</label>
+            <select id="user-department" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+              <option value="">None</option>
+            </select>
+            <p id="err-department" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700">Password</label>
+            <input id="user-password" type="password" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" minlength="6" placeholder="••••••••" />
+            <p class="text-xs text-gray-500 mt-1">Leave blank to keep current password when editing.</p>
+            <p id="err-password" class="hidden text-xs text-red-600 mt-1"></p>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" data-close class="rounded-md border px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button type="submit" class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-500">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+
+    <!-- Department Add Modal --> 
+<div id="department-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+  <div class="w-full max-w-md rounded-lg bg-white shadow-lg">
+    <div class="flex items-center justify-between border-b px-4 py-3">
+      <h3 class="text-lg font-semibold">Add Department</h3>
+      <button data-close-dept class="text-gray-500 hover:text-gray-800">✕</button>
+    </div>
+    <form id="department-form" class="px-4 py-4 space-y-3">
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Department Name</label>
+        <input id="dept-name" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-green-500 focus:ring-green-500" required minlength="2" />
+        <p id="err-dept-name" class="hidden text-xs text-red-600 mt-1"></p>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700">Description</label>
+        <textarea id="dept-desc" class="mt-1 w-full rounded-md border-gray-300 px-3 py-2 shadow-sm focus:border-green-500 focus:ring-green-500"></textarea>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" data-close-dept class="rounded-md border px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
+        <button type="submit" class="inline-flex items-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-green-500">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+ 
+
+    <!-- Delete Confirm Modal -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50 p-4">
+      <div class="w-full max-w-md rounded-lg bg-white shadow-lg">
+        <div class="px-4 py-4">
+          <h3 class="text-lg font-semibold text-gray-900">Delete user</h3>
+          <p class="mt-2 text-sm text-gray-700">Are you sure you want to delete <span id="confirm-user-name" class="font-medium"></span>? This action cannot be undone.</p>
+          <div class="mt-4 flex items-center justify-end gap-2">
+            <button type="button" data-close class="rounded-md border px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Cancel</button>
+            <button id="confirm-delete-btn" class="inline-flex items-center rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-red-500">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { API_BASE_URL } from '/config.js';
+      import { apiGet, apiPost, apiPut, apiDelete } from '/js/utils.js';
+      import { requireAuth, getAuth } from '/js/auth_guard.js';
+
+      
+
+      function show(el){ el.classList.remove('hidden'); el.classList.add('flex'); }
+      function hide(el){ el.classList.add('hidden'); el.classList.remove('flex'); }
+
+      function setStatus(message, ok=true){
+        const box = document.getElementById('status-msg');
+        box.textContent = message || '';
+        box.className = ok ? 'mt-3 text-sm text-green-700' : 'mt-3 text-sm text-red-700';
+        box.classList.toggle('hidden', !message);
+      }
+
+      function renderUsers(rows){
+        const tbody = document.getElementById('users-tbody');
+        if(!rows || !rows.length){
+          tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-sm text-gray-500">No users found</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rows.map(u=>`
+          <tr>
+            <td class="px-4 py-3 text-sm text-gray-900">${u.name}</td>
+            <td class="px-4 py-3 text-sm text-gray-700">${u.email}</td>
+            <td class="px-4 py-3 text-sm">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-800">${u.role}</span>
+                ${u.department_name ? `<span class=\"inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700\">${u.department_name}</span>` : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right text-sm">
+              <button class="mr-2 inline-flex items-center rounded-md border px-3 py-1.5 text-gray-700 hover:bg-gray-50" data-action="edit" data-id="${u.id}" data-role="${u.role}" data-dept-id="${u.department_id ?? ''}">Edit</button>
+              <button class="inline-flex items-center rounded-md bg-red-600 px-3 py-1.5 text-white hover:bg-red-500" data-action="delete" data-id="${u.id}" data-name="${u.name}">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      async function loadUsers(){
+        const q = document.getElementById('search-input').value.trim();
+        const role = document.getElementById('role-filter').value;
+        const qs = new URLSearchParams();
+        if(q) qs.set('q', q);
+        if(role) qs.set('role', role);
+        const rows = await apiGet(`/admin/users${qs.toString() ? ('?' + qs.toString()) : ''}`);
+        renderUsers(rows);
+      }
+
+      async function loadDepartments(){
+        try {
+          const rows = await apiGet('/admin/departments');
+          const sel = document.getElementById('user-department');
+          sel.innerHTML = '<option value="">None</option>' + (rows||[]).map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
+        } catch (error) {
+          console.error('Error loading departments:', error);
+          const msg = (error && error.message) ? error.message : String(error||'');
+          if(String(msg).toLowerCase().includes('admin privileges required')){
+            setStatus('Admin privileges required to load departments.', false);
+          } else {
+            setStatus('Failed to load departments. Please try again.', false);
+          }
+        }
+      }
+
+      function openUserModal(user){
+        const modal = document.getElementById('user-modal');
+        const title = document.getElementById('user-modal-title');
+        const idEl = document.getElementById('user-id');
+        const nameEl = document.getElementById('user-name');
+        const emailEl = document.getElementById('user-email');
+        const roleEl = document.getElementById('user-role');
+        const passEl = document.getElementById('user-password');
+        const deptEl = document.getElementById('user-department');
+        // reset errors
+        ['err-name','err-email','err-password'].forEach(id=>{ const el = document.getElementById(id); el.textContent=''; el.classList.add('hidden'); });
+        if(user){
+          title.textContent = 'Edit User';
+          idEl.value = user.id;
+          nameEl.value = user.name || '';
+          emailEl.value = user.email || '';
+          roleEl.value = String(user.role || '').toLowerCase();
+          passEl.value = '';
+          if(deptEl && user.department_id != null){ deptEl.value = String(user.department_id); }
+        } else {
+          title.textContent = 'Add User';
+          idEl.value = '';
+          nameEl.value = '';
+          emailEl.value = '';
+          roleEl.value = 'employee';
+          passEl.value = '';
+          if(deptEl){ deptEl.value = ''; }
+        }
+        show(modal);
+      }
+
+      function closeModals(){
+        hide(document.getElementById('user-modal'));
+        hide(document.getElementById('confirm-modal'));
+      }
+
+      function validateForm(){
+        let ok = true;
+        const name = document.getElementById('user-name').value.trim();
+        const email = document.getElementById('user-email').value.trim();
+        const pass = document.getElementById('user-password').value;
+        const id = document.getElementById('user-id').value;
+        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        if(!name || name.length < 2){ const el = document.getElementById('err-name'); el.textContent='Name must be at least 2 characters.'; el.classList.remove('hidden'); ok = false; }
+        if(!email || !emailOk){ const el = document.getElementById('err-email'); el.textContent='Enter a valid email address.'; el.classList.remove('hidden'); ok = false; }
+        if(!id && (!pass || pass.length < 6)){ const el = document.getElementById('err-password'); el.textContent='Password must be at least 6 characters.'; el.classList.remove('hidden'); ok = false; }
+        return ok;
+      }
+
+      async function submitForm(e){
+        e.preventDefault();
+        // clear status and errors
+        setStatus('');
+        ['err-name','err-email','err-password'].forEach(id=>{ const el = document.getElementById(id); el.textContent=''; el.classList.add('hidden'); });
+        if(!validateForm()) return;
+        const id = document.getElementById('user-id').value;
+        const name = document.getElementById('user-name').value.trim();
+        const email = document.getElementById('user-email').value.trim();
+        const role = document.getElementById('user-role').value;
+        const department_id_raw = document.getElementById('user-department').value;
+        const department_id = department_id_raw === '' ? null : Number(department_id_raw);
+        const password = document.getElementById('user-password').value;
+        try{
+          if(id){
+            const payload = { name, email, role, department_id };
+            if(password) payload.password = password;
+            await apiPut(`/admin/users/${id}`, payload);
+            setStatus('User updated successfully.', true);
+          } else {
+            const payload = { name, email, role, password };
+            // Important: omit department_id on create when not selected to satisfy RESTX model validation
+            if(department_id !== null && !Number.isNaN(department_id)) payload.department_id = department_id;
+            await apiPost('/admin/users', payload);
+            setStatus('User created successfully.', true);
+          }
+          closeModals();
+          await loadUsers();
+        }catch(ex){
+          setStatus(ex.message || 'Operation failed.', false);
+        }
+      }
+
+      function openDeleteConfirm(id, name){
+        const modal = document.getElementById('confirm-modal');
+        modal.setAttribute('data-id', String(id));
+        document.getElementById('confirm-user-name').textContent = name || 'this user';
+        show(modal);
+      }
+
+      async function confirmDelete(){
+        const modal = document.getElementById('confirm-modal');
+        const id = modal.getAttribute('data-id');
+        if(!id) return;
+        try{
+          await apiDelete(`/admin/users/${id}`);
+          setStatus('User deleted successfully.', true);
+          closeModals();
+          await loadUsers();
+        }catch(ex){ setStatus(ex.message || 'Delete failed.', false); }
+      }
+
+      function setupEvents(){
+        document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; });
+        document.getElementById('add-user-btn')?.addEventListener('click', ()=> openUserModal(null));
+        document.getElementById('user-form')?.addEventListener('submit', submitForm);
+        document.querySelectorAll('[data-close]')?.forEach(el=> el.addEventListener('click', closeModals));
+        document.getElementById('confirm-delete-btn')?.addEventListener('click', confirmDelete);
+        document.getElementById('search-input')?.addEventListener('input', debounce(loadUsers, 300));
+        document.getElementById('role-filter')?.addEventListener('change', loadUsers);
+        document.addEventListener('click', (e)=>{
+          const btn = e.target.closest('button[data-action]');
+          if(!btn) return;
+          const action = btn.getAttribute('data-action');
+          if(action === 'edit'){
+            const id = Number(btn.getAttribute('data-id'));
+            const row = btn.closest('tr');
+            const user = {
+              id,
+              name: row.children[0].textContent,
+              email: row.children[1].textContent,
+              role: btn.getAttribute('data-role'),
+              department_id: btn.getAttribute('data-dept-id') ? Number(btn.getAttribute('data-dept-id')) : null,
+            };
+            openUserModal(user);
+          } else if(action === 'delete'){
+            openDeleteConfirm(btn.getAttribute('data-id'), btn.getAttribute('data-name'));
+          }
+        });
+
+        // Top nav toggles
+        const navUsers = document.getElementById('nav-users');
+        const navDepts = document.getElementById('nav-depts');
+        const role = String((getAuth()?.user?.role)||'').toLowerCase();
+        const isAdmin = ['admin','administrator','system_admin','system admin'].includes(role);
+        if(!isAdmin){ navDepts?.classList.add('hidden'); }
+
+        function setActive(which){
+          const activeCls = ['bg-emerald-600','text-white'];
+          const inactiveCls = ['bg-white','text-gray-700'];
+          if(which === 'depts'){
+            navDepts?.classList.add(...activeCls); navDepts?.classList.remove('text-gray-700');
+            navUsers?.classList.remove(...activeCls); navUsers?.classList.add('text-gray-700');
+          } else {
+            navUsers?.classList.add(...activeCls); navUsers?.classList.remove('text-gray-700');
+            navDepts?.classList.remove(...activeCls); navDepts?.classList.add('text-gray-700');
+          }
+        }
+
+        function showView(which){
+          const users = document.getElementById('users-panel');
+          const depts = document.getElementById('departments-panel');
+          if(which === 'depts'){
+            if(!isAdmin){ setStatus('Admin privileges required to view departments.', false); return; }
+            users.classList.add('hidden');
+            depts.classList.remove('hidden');
+            setActive('depts');
+            loadDepartmentsPaged(1).catch(ex=> setStatus(ex.message||'Failed to load departments', false));
+          } else {
+            depts.classList.add('hidden');
+            users.classList.remove('hidden');
+            setActive('users');
+            loadUsers().catch(()=>{});
+          }
+        }
+
+        navUsers?.addEventListener('click', (e)=>{ e.preventDefault(); showView('users'); });
+        navDepts?.addEventListener('click', (e)=>{ e.preventDefault(); showView('depts'); });
+        document.getElementById('search-dept')?.addEventListener('input', debounce(()=> loadDepartmentsPaged(1), 300));
+
+        // default view
+        showView('users');
+      }
+
+      function debounce(fn, ms){ let t; return (...args)=>{ clearTimeout(t); t = setTimeout(()=> fn.apply(null, args), ms); }; }
+
+      document.addEventListener('DOMContentLoaded', async ()=>{
+        if(!(await requireAuth({ roles: ['system_admin','admin','administrator'], redirectTo: '/' }))) return;
+        setupEvents();
+        try{ await Promise.all([loadDepartments(), loadUsers()]); } catch(ex){ setStatus(ex.message || 'Failed to load data.', false); }
+      });
+
+      // ----- Departments (paged) -----
+      async function loadDepartmentsPaged(page=1){
+        const tbody = document.getElementById('dept-tbody');
+        const pager = document.getElementById('dept-pager');
+        const pageInfo = document.getElementById('dept-page-info');
+        const summary = document.getElementById('dept-summary');
+        try{
+          const q = document.getElementById('search-dept')?.value?.trim() || '';
+          const qs = new URLSearchParams({ page: String(page), per_page: '10' });
+          if(q) qs.set('q', q);
+          const data = await apiGet(`/admin/departments-paged?${qs.toString()}`);
+          const items = Array.isArray(data.items) ? data.items : [];
+          if(!items.length){
+            tbody.innerHTML = '<tr><td colspan="3" class="px-4 py-6 text-center text-sm text-gray-500">No departments found</td></tr>';
+          } else {
+            tbody.innerHTML = items.map(d=>`
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-900">${d.name}</td>
+                <td class="px-4 py-3 text-sm text-gray-700">${d.description || ''}</td>
+                <td class="px-4 py-3 text-sm text-gray-900 text-right">${d.employee_count ?? 0}</td>
+              </tr>
+            `).join('');
+          }
+          // Pager
+          const pages = Number(data.pages||1), cur = Number(data.page||1);
+          pageInfo.textContent = `Page ${cur} of ${pages}`;
+          const total = Number(data.total || items.length || 0);
+          summary.textContent = `${total} result${total===1?'':'s'}`;
+          summary.classList.remove('hidden');
+          pager.innerHTML = '';
+          const mkBtn = (label, p, disabled=false, active=false)=>{
+            const b = document.createElement('button');
+            b.textContent = label;
+            b.className = 'px-3 py-1.5 rounded-md border text-sm ' + (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-700 hover:bg-gray-50');
+            b.disabled = !!disabled;
+            b.addEventListener('click', ()=> loadDepartmentsPaged(p));
+            return b;
+          };
+          pager.appendChild(mkBtn('Prev', Math.max(1, cur-1), cur===1));
+          const windowSize = 5; const start = Math.max(1, cur - Math.floor(windowSize/2)); const end = Math.min(pages, start + windowSize - 1);
+          for(let p=start; p<=end; p++) pager.appendChild(mkBtn(String(p), p, false, p===cur));
+          pager.appendChild(mkBtn('Next', Math.min(pages, cur+1), cur===pages));
+        }catch(ex){ setStatus(ex.message || 'Failed to load departments', false); }
+      }
+
+    function showDeptModal() {
+  const modal = document.getElementById('department-modal');
+  document.getElementById('dept-name').value = '';
+  document.getElementById('dept-desc').value = '';
+  document.getElementById('err-dept-name').classList.add('hidden');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function hideDeptModal() {
+  const modal = document.getElementById('department-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+document.getElementById('add-department-btn')?.addEventListener('click', showDeptModal);
+document.querySelectorAll('[data-close-dept]').forEach(el => el.addEventListener('click', hideDeptModal));
+
+document.getElementById('department-form')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('dept-name').value.trim();
+  const description = document.getElementById('dept-desc').value.trim();
+  const errBox = document.getElementById('err-dept-name');
+  errBox.classList.add('hidden');
+  if (!name || name.length < 2) {
+    errBox.textContent = 'Department name is required and must be at least 2 characters.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  try {
+    await apiPost('/admin/departments', { name, description });
+    hideDeptModal();
+    setStatus('Department added successfully.', true);
+    await loadDepartments(); // reload department dropdowns
+  } catch (ex) {
+    errBox.textContent = ex.message || 'Failed to add department.';
+    errBox.classList.remove('hidden');
+  }
+});  
+    </script>
+  </body>
+  </html>
+
+

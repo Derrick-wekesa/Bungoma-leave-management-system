@@ -3,99 +3,406 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Department Head · Recommendations</title>
-    <link rel="stylesheet" href="/css/main.css" />
-    <link rel="stylesheet" href="/css/dashboard.css" />
+    <title>Department Head · Bungoma County Assembly</title>
+
+    <style>
+      :root{--bg:#f8fafc;--surface:#ffffff;--text:#1f2937;--muted:#6b7280;--primary:#0b3b7a;--accent:#0ea5e9;--success:#16a34a;--warning:#f59e0b;--danger:#dc2626;--border:#e5e7eb;--ring:rgba(14,165,233,.35)}
+      body{background:var(--bg);font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif;color:var(--text);margin:0;line-height:1.5;}
+      .app-header{background:#0b162a;color:#fff;padding:1rem 0;box-shadow:0 2px 6px rgba(0,0,0,.08);position:sticky;top:0;z-index:50;}
+      .app-header .container{max-width:1200px;margin:0 auto;padding:0 1rem;}
+      .app-header .brand{display:flex;align-items:center;gap:.75rem;color:#fff;text-decoration:none;font-weight:600;font-size:1.1rem;}
+      .app-header img{width:40px;height:40px;object-fit:contain;}
+      main.page{max-width:1200px;margin:2rem auto;padding:0 1rem;}
+      .title{font-size:1.5rem;font-weight:700;color:#0b3b7a;margin:0 0 1.5rem;}
+      .toolbar{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:1.5rem;}
+      .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;width:100%;}
+      .metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+      .metric .label{color:var(--muted);font-size:.85rem;margin-bottom:.25rem;}
+      .metric .kpi{font-weight:700;font-size:1.5rem;color:var(--primary);}
+      .filterbar{display:flex;gap:.75rem;align-items:center;flex-wrap:wrap;}
+      .input,.select{appearance:none;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.6rem .8rem;font-size:.95rem;width:100%;max-width:300px;}
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.6rem 1.25rem;border-radius:8px;font-weight:500;cursor:pointer;transition:all 0.2s ease;border:none;font-size:.95rem;}
+      .btn-primary{background:var(--primary);color:white;}
+      .btn-primary:hover{background:#0a2e5c;}
+      .btn-success{background:var(--success);color:white;}
+      .btn-success:hover{background:#15803d;}
+      .btn-danger{background:var(--danger);color:white;}
+      .btn-danger:hover{background:#b91c1c;}
+      .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+      .btn-ghost:hover{background:rgba(0,0,0,.02);}
+      .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);overflow:hidden;margin-bottom:1.5rem;}
+      .card-body{padding:1.5rem;}
+      .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px;border:1px solid var(--border);}
+      table{width:100%;border-collapse:collapse;font-size:.95rem;}
+      thead{background:#f8fafc;}
+      th,td{padding:1rem;text-align:left;border-bottom:1px solid var(--border);}
+      th{font-weight:600;color:var(--text);background:#f1f5f9;}
+      tr:last-child td{border-bottom:none;}
+      tr:hover td{background-color:#f8fafc;}
+      .status-badge{display:inline-flex;align-items:center;gap:0.375rem;padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.75rem;font-weight:500;}
+      .status-pending{background-color:#fffbeb;color:#92400e;}
+      .status-approved{background-color:#ecfdf5;color:#065f46;}
+      .status-recommended{background-color:#eff6ff;color:#1e40af;}
+      .status-rejected{background-color:#fef2f2;color:#991b1b;}
+      .empty{padding:3rem 1rem;text-align:center;color:var(--muted);}
+      .loading{opacity:0.7;pointer-events:none;position:relative;}
+      .loading:after{content:'';position:absolute;top:50%;left:50%;width:1.25rem;height:1.25rem;margin:-0.625rem 0 0 -0.625rem;border:2px solid rgba(255,255,255,0.3);border-radius:50%;border-top-color:white;animation:spin 1s linear infinite;}
+      @keyframes spin{to{transform:rotate(360deg);}}
+      
+      /* Modal Styles */
+      .modal{position:fixed;top:0;left:0;right:0;bottom:0;background-color:rgba(0,0,0,0.5);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity 0.3s ease, visibility 0.3s ease;}
+      .modal.show{opacity:1;visibility:visible;}
+      .modal-content{background:white;border-radius:12px;width:90%;max-width:500px;max-height:90vh;overflow-y:auto;transform:translateY(20px);transition:transform 0.3s ease;}
+      .modal.show .modal-content{transform:translateY(0);}
+      .modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+      .modal-title{margin:0;font-size:1.25rem;font-weight:600;color:var(--text);}
+      .modal-body{padding:1.5rem;}
+      .modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:0.75rem;}
+      .close-modal{background:none;border:none;font-size:1.5rem;cursor:pointer;color:var(--muted);padding:0.25rem;line-height:1;border-radius:4px;transition:background-color 0.2s ease;}
+      .close-modal:hover{background-color:var(--border);}
+      
+      /* Toast Notification */
+      .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1e293b;color:white;padding:0.75rem 1.25rem;border-radius:8px;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);display:none;align-items:center;gap:0.75rem;z-index:1100;animation:slideIn 0.3s ease-out;}
+      .toast.show{display:flex;}
+      .toast.success{background-color:#059669;}
+      .toast.error{background-color:#dc2626;}
+      .toast-icon{font-size:1.25rem;}
+      .toast-message{flex:1;}
+      @keyframes slideIn{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+      
+      /* Responsive */
+      @media (max-width: 1024px){
+        .metrics{grid-template-columns:repeat(3,minmax(0,1fr));}
+      }
+      @media (max-width: 768px){
+        .metrics{grid-template-columns:repeat(2,minmax(0,1fr));}
+        .filterbar{width:100%;}
+        .input,.select{max-width:100%;}
+      }
+      @media (max-width: 480px){
+        .metrics{grid-template-columns:1fr;}
+        .toolbar{gap:1rem;}
+        .btn{width:100%;justify-content:center;}
+        th,td{padding:0.75rem 0.5rem;}
+      }
+    </style>
   </head>
   <body>
+    <!-- Header -->
     <header class="app-header">
-      <div class="container nav">
+      <div class="container">
         <a class="brand" href="/">
           <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
-          <span>Bungoma Leave</span>
+          <span>Bungoma Leave Management</span>
         </a>
-        <nav class="nav-links">
-          <button id="logout-btn" class="btn ghost" aria-label="Logout">Logout</button>
-        </nav>
       </div>
     </header>
 
-    <main class="container page">
-      <h1 class="title">Department Head - Supervisor Recommendations</h1>
+    <!-- Main Content -->
+    <main class="page">
+      <h1 class="title">Department Head Dashboard</h1>
+      
+      <!-- Metrics -->
+      <div class="toolbar">
+        <div class="metrics">
+          <div class="metric">
+            <div class="label">Pending Requests</div>
+            <div class="kpi" id="kpi-pending">0</div>
+          </div>
+          <div class="metric">
+            <div class="label">Reviewed Today</div>
+            <div class="kpi" id="kpi-reviewed">0</div>
+          </div>
+          <div class="metric">
+            <div class="label">My Department</div>
+            <div class="kpi" id="kpi-dept">—</div>
+          </div>
+        </div>
+        <div class="filterbar">
+          <input type="text" id="search" class="input" placeholder="Search by employee or type" aria-label="Search" />
+          <button id="refresh" class="btn btn-ghost">
+            <span class="btn-text">Refresh</span>
+          </button>
+        </div>
+      </div>
 
+      <!-- Leave Requests Table -->
       <div class="card">
         <div class="card-body">
           <div class="table-wrap">
-            <table id="requests-table" aria-label="Leave requests table">
+            <table aria-label="Pending leave requests for department head">
               <thead>
                 <tr>
                   <th>Employee</th>
-                  <th>Type</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Supervisor</th>
-                  <th>HR/Admin</th>
+                  <th>Leave Type</th>
+                  <th>Period</th>
+                  <th>Reason</th>
+                  <th>Status</th>
                   <th>Actions</th>
                 </tr>
               </thead>
-              <tbody id="requests-tbody"></tbody>
+              <tbody id="requests-tbody">
+                <!-- Rows will be inserted here by JavaScript -->
+              </tbody>
             </table>
+          </div>
+          <div id="empty" class="empty" style="display:none">
+            No pending leave requests at the moment.
           </div>
         </div>
       </div>
+
+      <!-- Action Buttons -->
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <button id="logout-btn" class="btn btn-ghost">Logout</button>
+      </div>
     </main>
 
+    <!-- Action Confirmation Modal -->
+    <div id="actionModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle" class="modal-title">Confirm Action</h3>
+          <button class="close-modal" aria-label="Close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p id="modalDescription">Are you sure you want to perform this action?</p>
+          <div style="margin-top: 1.25rem;">
+            <label for="actionComment" style="display: block; margin-bottom: 0.5rem; font-weight: 500; color: var(--text);">
+              Comments (Optional)
+            </label>
+            <textarea 
+              id="actionComment" 
+              rows="4" 
+              style="width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; font-family: inherit; resize: vertical; min-height: 100px;"
+              placeholder="Add any additional comments..."
+            ></textarea>
+            <p id="error-message" style="color: #dc2626; font-size: 0.875rem; margin: 0.5rem 0 0; display: none;"></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelAction" class="btn btn-ghost">Cancel</button>
+          <button id="confirmAction" class="btn btn-primary">
+            <span class="btn-text">Confirm</span>
+            <span class="btn-loading" style="display: none;">
+              <span style="display: inline-block; width: 1rem; height: 1rem; border: 2px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s linear infinite; margin-right: 0.5rem; vertical-align: middle;"></span>
+              Processing...
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+      <span class="toast-icon"></span>
+      <span class="toast-message">Notification message</span>
+    </div>
+
     <script type="module">
-      import { API_BASE_URL } from '/config.js';
-      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
-      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
-      function requireSupervisor(){ const a = getAuth(); const r = String(a?.user?.role||'').toLowerCase(); if(!a?.access_token || !(['supervisor','manager','department head','department_head','dept_head'].includes(r))){ location.href='/'; return false; } return true; }
-      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
-      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-      async function apiPut(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'PUT', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+      import { apiGet, apiPut } from '/js/utils.js';
+      import { requireAuth } from '/js/auth_guard.js';
 
-      function setupLogout(){ document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+// Elements
+const tbody = document.getElementById('requests-tbody');
+const empty = document.getElementById('empty');
+const modal = document.getElementById('actionModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalDescription = document.getElementById('modalDescription');
+const modalComment = document.getElementById('actionComment');
+const confirmBtn = document.getElementById('confirmAction');
+const cancelBtn = document.getElementById('cancelAction');
+const closeModalBtn = document.querySelector('.close-modal');
+const toast = document.getElementById('toast');
+const errorText = document.getElementById('error-message');
+const commentLabel = document.querySelector("label[for='actionComment']");
 
-      function renderRows(rows){
-        const tbody = document.getElementById('requests-tbody');
-        if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" class="muted">No requests</td></tr>'; return; }
-        tbody.innerHTML = rows.map(r=>{
-          const sup = (r.supervisor_status||'').toLowerCase();
-          const hr = (r.hr_admin_status||'').toLowerCase();
-          const canRecommend = sup==='pending' && (hr!=='approved');
-          return `<tr>
-            <td>${r.applicant_id ?? '—'}</td>
-            <td>${r.leave_type||'—'}</td>
-            <td>${r.start_date||'—'}</td>
-            <td>${r.end_date||'—'}</td>
-            <td><span class="status ${sup}">${r.supervisor_status||'pending'}</span></td>
-            <td><span class="status ${hr}">${r.hr_admin_status||'pending'}</span></td>
-            <td class="actions">
-              ${canRecommend ? `<button class="btn inline" data-action="recommend" data-id="${r.id}">Recommend</button>` : ''}
-            </td>
-          </tr>`;
-        }).join('');
-      }
+let ALL_REQUESTS = [];
+let selectedRequestId = null;
+let selectedAction = null;
+let onEscKey = null;
 
-      async function loadAll(){ const rows = await apiGet('/leave/all'); renderRows(rows); }
+// ✅ Utility: Toast notification
+function showToast(message, type = 'success') {
+  toast.querySelector('.toast-message').textContent = message;
+  toast.className = `toast show ${type}`;
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
 
-      document.addEventListener('click', async (e)=>{
-        const btn = e.target.closest('button[data-action]');
-        if(!btn) return;
-        const id = btn.getAttribute('data-id');
-        const action = btn.getAttribute('data-action');
-        try{
-          if(action==='recommend'){
-            await apiPut(`/leave/recommend/${id}`, {});
-            alert(`Request #${id} recommended`);
-          }
-          await loadAll();
-        }catch(ex){ alert(ex.message||'Action failed'); }
-      });
+// ✅ Utility: Modal handlers
+function openModal(action, requestId) {
+  selectedAction = action === 'reject' ? 'reject' : 'recommend';
+  selectedRequestId = requestId;
+  // Reset error state first
+  if (errorText) { errorText.style.display = 'none'; errorText.textContent = ''; }
+  // Configure modal for action
+  if (selectedAction === 'reject') {
+    modalTitle.textContent = 'Reject Leave';
+    modalDescription.textContent = 'Please provide a reason for rejecting this leave request.';
+    if (commentLabel) commentLabel.textContent = 'Reason (Required)';
+    modalComment.placeholder = 'Enter rejection reason...';
+    // Disable confirm until a reason is provided
+    confirmBtn.disabled = true;
+    modalComment.oninput = () => {
+      const hasText = (modalComment.value || '').trim().length > 0;
+      if (errorText) errorText.style.display = 'none';
+      confirmBtn.disabled = !hasText;
+    };
+    if (errorText) { errorText.textContent = 'Please enter a reason to enable Confirm.'; errorText.style.display = 'block'; }
+  } else {
+    modalTitle.textContent = 'Recommend Leave';
+    modalDescription.textContent = 'Are you sure you want to recommend this leave request to the Clerk?';
+    if (commentLabel) commentLabel.textContent = 'Comments (Optional)';
+    modalComment.placeholder = 'Add any additional comments...';
+    confirmBtn.disabled = false;
+    modalComment.oninput = null;
+  }
+  modalComment.value = '';
+  modal.classList.add('show');
+  onEscKey = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); closeModal(); } };
+  document.addEventListener('keydown', onEscKey);
+  setTimeout(() => { try { modalComment.focus(); } catch {} }, 50);
+}
 
-      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireSupervisor()) return; setupLogout(); try{ await loadAll(); } catch(ex){ alert(ex.message||'Failed to load'); } });
-    </script>
-  </body>
-  </html>
+function closeModal() {
+  modal.classList.remove('show');
+  selectedRequestId = null;
+  selectedAction = null;
+  // Clean up handler
+  modalComment.oninput = null;
+  if (onEscKey) { try { document.removeEventListener('keydown', onEscKey); } catch {} onEscKey = null; }
+}
 
+// ✅ Render leave requests in the table
+function renderRequests(requests) {
+  tbody.innerHTML = '';
+  if (!requests || requests.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
 
+  requests.forEach((r) => {
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td>${r.applicant_name || '-'}</td>
+      <td>${r.leave_type}</td>
+      <td>${r.start_date} → ${r.end_date}</td>
+      <td>${r.reason || '-'}</td>
+      <td>
+        <span class="status-badge status-${r.status.toLowerCase()}">${r.status}</span>
+      </td>
+      <td>
+        <button class="btn btn-success recommend-btn" data-id="${r.id}">Recommend</button>
+        <button class="btn btn-danger reject-btn" data-id="${r.id}">Reject</button>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  // Add button event listeners after rendering
+  document.querySelectorAll('.recommend-btn').forEach((btn) =>
+    btn.addEventListener('click', () => openModal('recommend', btn.dataset.id))
+  );
+  // Bind reject buttons to open modal and collect reason
+  document.querySelectorAll('.reject-btn').forEach((btn) =>
+    btn.addEventListener('click', () => openModal('reject', btn.dataset.id))
+  );
+}
+
+// ✅ API call for Recommend / Reject
+async function handleActionConfirm() {
+  if (!selectedRequestId) return;
+  const action = selectedAction || 'recommend';
+  const comment = (modalComment.value || '').trim();
+  if (errorText) { errorText.style.display = 'none'; errorText.textContent = ''; }
+  if (action === 'reject' && !comment) {
+    if (errorText) { errorText.textContent = 'Please enter a reason for rejection.'; errorText.style.display = 'block'; }
+    modalComment.focus();
+    return;
+  }
+
+  confirmBtn.disabled = true;
+  confirmBtn.querySelector('.btn-text').style.display = 'none';
+  confirmBtn.querySelector('.btn-loading').style.display = 'inline';
+
+  try {
+    if (action === 'reject') {
+      await apiPut(`leave/hod_reject/${selectedRequestId}`, { comments: comment });
+      showToast('Leave rejected successfully', 'success');
+    } else {
+      await apiPut(`leave/recommend/${selectedRequestId}`, {});
+      showToast('Leave successfully recommended.', 'success');
+    }
+    await loadPendingRequests();
+    closeModal();
+  } catch (err) {
+    console.error(err);
+    showToast(err?.message || 'Network or server error', 'error');
+  } finally {
+    confirmBtn.disabled = false;
+    confirmBtn.querySelector('.btn-text').style.display = 'inline';
+    confirmBtn.querySelector('.btn-loading').style.display = 'none';
+  }
+}
+
+ 
+
+// ✅ Load pending requests
+async function loadPendingRequests() {
+  try {
+    // Fetch pending requests for the Department Head's department
+    const list = await apiGet('leave/pending');
+    ALL_REQUESTS = Array.isArray(list) ? list : [];
+    renderRequests(ALL_REQUESTS);
+    document.getElementById('kpi-pending').textContent = ALL_REQUESTS.length;
+    document.getElementById('kpi-reviewed').textContent = 0; // Not provided by API
+    // Department name not provided by API; keep placeholder
+    document.getElementById('kpi-dept').textContent = document.getElementById('kpi-dept').textContent || '—';
+    if (!ALL_REQUESTS.length) {
+      empty.style.display = 'block';
+    }
+  } catch (error) {
+    console.error('Failed to load requests:', error);
+    empty.style.display = 'block';
+    empty.textContent = 'Failed to load leave requests.';
+    showToast('Failed to load leave requests', 'error');
+  }
+}
+
+async function loadDepartmentName() {
+  try {
+    const me = await apiGet('auth/me');
+    const name = (me && (me.headed_department_name || me.department_name)) || null;
+    if (name) {
+      document.getElementById('kpi-dept').textContent = name;
+    }
+  } catch (e) {}
+}
+
+// ✅ Setup event listeners
+function setupEventListeners() {
+  confirmBtn.addEventListener('click', handleActionConfirm);
+  cancelBtn.addEventListener('click', closeModal);
+  closeModalBtn.addEventListener('click', closeModal);
+  // Close modal when clicking outside content (overlay click)
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.getElementById('refresh').addEventListener('click', loadPendingRequests);
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    try { localStorage.removeItem('auth'); } catch {}
+    window.location.href = '/';
+  });
+}
+
+// ✅ Init page
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!(await requireAuth({ roles: ['department_head', 'manager', 'supervisor'], redirectTo: '/' }))) return;
+  await loadPendingRequests();
+  await loadDepartmentName();
+  setupEventListeners();
+});
+          
+</script>
+
+</body>
+</html>

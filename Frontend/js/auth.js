@@ -6,9 +6,19 @@ export function openModal(id){ const el = document.getElementById(id); if(el) el
 export function closeModal(id){ const el = document.getElementById(id); if(el) el.classList.remove('open'); }
 
 // Auth helpers
-export function saveAuth(data){ localStorage.setItem('auth', JSON.stringify(data)); }
-export function loadAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
-export function clearAuth(){ localStorage.removeItem('auth'); }
+export function saveAuth(data){
+  try { localStorage.setItem('auth', JSON.stringify(data)); } catch {}
+  try { sessionStorage.setItem('auth', JSON.stringify(data)); } catch {}
+}
+export function loadAuth(){
+  try { const l = localStorage.getItem('auth'); if(l) return JSON.parse(l); } catch {}
+  try { const s = sessionStorage.getItem('auth'); if(s) return JSON.parse(s); } catch {}
+  return null;
+}
+export function clearAuth(){
+  try { localStorage.removeItem('auth'); } catch {}
+  try { sessionStorage.removeItem('auth'); } catch {}
+}
 
 export function bindAuthModals(){
   const loginBtn = qs('#btn-login');
@@ -54,8 +64,12 @@ export async function loginUser(email, password){
 
 export function redirectByRole(role){
   const r = String(role || '').toLowerCase();
-  if(r === 'hr' || r === 'admin' || r === 'administrator' || r === 'hr admin' || r === 'hr_admin'){
-    location.href = '/pages/manage_leaves.html';
+  if(r === 'system_admin' || r === 'system admin' || r === 'admin' || r === 'administrator'){
+    location.href = '/pages/admin_users.html';
+    return;
+  }
+  if(r === 'hr' || r === 'hr admin' || r === 'hr_admin'){
+    location.href = '/pages/hr_admin.html';
     return;
   }
   if(r === 'department head' || r === 'department_head' || r === 'supervisor' || r === 'manager'){
@@ -63,11 +77,11 @@ export function redirectByRole(role){
     return;
   }
   if(r === 'clerk'){
-    location.href = '/pages/dashboard.html';
+    location.href = '/pages/clerk_dashboard.html';
     return;
   }
   // default employee/dashboard
-  location.href = '/pages/dashboard.html';
+  location.href = '/pages/my_leaves.html';
 }
 
 

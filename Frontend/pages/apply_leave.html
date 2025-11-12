@@ -3,90 +3,274 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Apply for Leave</title>
+     <title>Apply for Leave · Bungoma County Assembly</title>
+
+     <!--Base css-->
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
+
+
+    <!--Inline UI improvements-->
+    <style>
+      :root{--bg:#f8fafc;--surface:#ffffff;--text:#1f2937;--muted:#6b7280;--primary:#0b3b7a;--accent:#0ea5e9;--success:#16a34a;--warning:#f59e0b;--danger:#dc2626;--border:#e5e7eb;--radius:12px;--ring:rgba(14,165,233,.35)}
+      body{background:var(--bg);font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif;color:var(--text);margin:0;min-height:100vh}
+      .app-header{background:#0b162a;color:#fff;padding:.9rem 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+      .nav{display:flex;justify-content:space-between;align-items:center}
+      .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:inherit}
+      .brand img{width:40px;height:40px;object-fit:contain}
+      .brand .title{font-size:1.1rem;font-weight:700}
+      main.container{max-width:900px;margin:1.5rem auto;padding:0 1rem}
+      .page-title{font-size:1.4rem;font-weight:700;color:#0b3b7a;margin:0}
+      .subtext{font-size:.9rem;color:var(--muted);margin-top:.25rem}
+      .actions{display:flex;gap:.5rem;flex-wrap:wrap}
+      .btn{background:var(--primary);color:#fff;border:none;border-radius:10px;padding:.6rem .95rem;font-weight:600;cursor:pointer}
+      .btn.ghost{background:transparent;border:1.5px solid var(--primary);color:var(--primary)}
+      .btn:focus,.input:focus,.select:focus,.textarea:focus{outline:none;box-shadow:0 0 0 3px var(--ring)}
+      .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+      .card-body{padding:1rem}
+      .grid{display:grid;gap:1rem}
+      .grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+      label span{font-weight:600}
+      .select,.input,.textarea{width:100%;appearance:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem;font-size:.95rem}
+      .muted{color:var(--muted);font-size:.8rem}
+      .error{color:var(--danger);font-size:.8rem;margin-top:.25rem;display:none}
+      .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+      .help{font-size:.85rem;color:var(--muted)}
+      .pill{display:inline-flex;align-items:center;gap:6px;padding:.25rem .5rem;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:.8rem;font-weight:600}
+      .kpi{font-weight:700}
+      @media (max-width:640px){.btn{width:100%}}
+    </style>
+
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   </head>
+
+
+
+
   <body>
-    <header class="app-header">
+    <header class="app-header" aria-label="Top navigation bar">
       <div class="container nav">
         <a class="brand" href="/">
           <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
-          <span>Bungoma Leave</span>
+          <h1 class="title">Bungoma Leave Management System</h1>
         </a>
-        <nav class="nav-links">
-          <a class="btn ghost" href="/pages/my_leaves.html">My Leaves</a>
-          <button id="logout-btn" class="btn ghost" aria-label="Logout">Logout</button>
-        </nav>
+        <div class="who" id="user-name" aria-live="polite"></div>
       </div>
     </header>
 
     <main class="container page">
-      <h1 class="title">Apply for Leave</h1>
-
-      <div class="card">
+      <h1 class="page-title">Apply for Leave</h1>
+      <p class="subtext">Submit a new leave request. Ensure dates are within policy and reason is clear.</p>
+      <div class="actions" style="margin-top:10px">
+        <a class="btn ghost" href="/pages/my_leaves.html">My Leaves</a>
+      </div>
+      <div id="dept-alert" class="card" style="margin-top:12px; display:none; border:1px solid var(--border)">
         <div class="card-body">
-          <form id="apply-form">
-            <div class="grid">
-              <label>
+          <div style="display:flex; align-items:flex-start; gap:12px">
+            <div class="pill">Action Required</div>
+            <div>
+              <div style="font-weight:700; color:#b91c1c">Department assignment required</div>
+              <div class="help">Your profile is not assigned to any department. You cannot submit a leave request until HR/Administrator assigns your department.</div>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:10px">
+            <a class="btn" href="/pages/my_leaves.html">Back to My Leaves</a>
+            <a class="btn ghost" href="mailto:support@example.com?subject=Department%20Assignment%20Request">Contact HR</a>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div class="card-body">
+          <div class="row" style="margin-bottom:10px">
+            <span class="help">Duration: <span class="kpi" id="days-kpi">—</span></span>
+            <span class="help">Selected: <span id="period-kpi">—</span></span>
+          </div>
+          <form id="apply-form" novalidate aria-label="Leave application form">
+            <div class="grid grid-3">
+              <label for="leave-type">
                 <span>Leave Type</span>
-                <select id="leave-type" required></select>
+                <select id="leave-type" class="select" required aria-required="true" aria-label="Leave type"></select>
+                <small id="leave-type-hint" class="muted">Select a leave type</small>
               </label>
-              <label>
+              <label for="start-date">
                 <span>Start Date</span>
-                <input type="date" id="start-date" required />
+                <input type="date" id="start-date" class="input" required aria-required="true" aria-label="Start date" aria-describedby="start-date-hint start-date-err" />
+                <small id="start-date-hint" class="muted">Format: YYYY-MM-DD. Past dates disabled.</small>
+                <small id="start-date-fmt" class="muted" aria-live="polite"></small>
+                <div id="start-date-err" class="error" role="alert" aria-live="assertive"></div>
               </label>
-              <label>
+              <label for="end-date">
                 <span>End Date</span>
-                <input type="date" id="end-date" required />
+                <input type="date" id="end-date" class="input" required aria-required="true" aria-label="End date" aria-describedby="end-date-hint end-date-err" />
+                <small id="end-date-hint" class="muted">Format: YYYY-MM-DD. Must be on/after start date.</small>
+                <small id="end-date-fmt" class="muted" aria-live="polite"></small>
+                <div id="end-date-err" class="error" role="alert" aria-live="assertive"></div>
               </label>
             </div>
-            <label>
+            <label for="reason">
               <span>Reason</span>
-              <textarea id="reason" rows="3" required placeholder="Reason for leave..."></textarea>
+              <textarea id="reason" class="textarea" rows="4" required aria-required="true" aria-label="Reason" aria-describedby="reason-err" placeholder="Reason for leave..."></textarea>
+              <div id="reason-err" class="error" role="alert" aria-live="assertive"></div>
             </label>
-            <div class="actions">
-              <button class="btn" type="submit">Submit</button>
+            <div class="actions" style="margin-top:10px">
+              <button class="btn submit-btn" type="submit" aria-label="Submit leave request">Submit</button>
+              <button type="reset" class="btn ghost" id="reset-btn">Reset</button>
             </div>
           </form>
         </div>
       </div>
+
+      <div class="section actions" style="margin-top: 16px;">
+        <button id="logout-btn" class="btn" aria-label="Logout">Logout</button>
+      </div>
     </main>
 
     <script type="module">
-      import { API_BASE_URL } from '/config.js';
-      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
-      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
-      function requireAuth(){ const a = getAuth(); if(!a?.access_token){ location.href='/'; return false; } return true; }
-      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
-      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-      async function apiPost(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'POST', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-      function setupLogout(){ document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+      import { apiGet, apiPost } from '/js/utils.js';
+      import { requireAuth } from '/js/auth_guard.js';
+
+      const startEl = document.getElementById('start-date');
+      const endEl = document.getElementById('end-date');
+      const reasonEl = document.getElementById('reason');
+      const daysKpi = document.getElementById('days-kpi');
+      const periodKpi = document.getElementById('period-kpi');
+
+      let DEPT_OK = true;
+      function setError(id, message){ const el = document.getElementById(id); if(!el) return; el.textContent = message || ''; el.style.display = message ? 'block' : 'none'; }
+      function markInvalid(input, invalid){ input?.setAttribute('aria-invalid', invalid ? 'true' : 'false'); }
+      function toYMD(date){ const y=date.getFullYear(); const m=String(date.getMonth()+1).padStart(2,'0'); const d=String(date.getDate()).padStart(2,'0'); return `${y}-${m}-${d}`; }
+      function daysBetween(a,b){ try{ const da=new Date(a), db=new Date(b); return Math.floor((db-da)/(1000*60*60*24))+1; }catch{return NaN;} }
+      function setFormDisabled(disabled){
+        ['leave-type','start-date','end-date','reason'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.disabled = !!disabled; el.setAttribute('aria-disabled', disabled?'true':'false'); }});
+        const btn = document.querySelector('.submit-btn'); if(btn){ btn.disabled = !!disabled; btn.setAttribute('aria-disabled', disabled?'true':'false'); }
+      }
+      function showDeptAlert(show){ const el = document.getElementById('dept-alert'); if(el){ el.style.display = show? 'block':'none'; } }
+
+      function updateDerived(){
+        const s = startEl.value; const e = endEl.value;
+        periodKpi.textContent = (s && e) ? `${s} – ${e}` : '—';
+        const days = (s && e) ? daysBetween(s,e) : NaN;
+        daysKpi.textContent = Number.isFinite(days) && days>0 ? `${days} day${days===1?'':'s'}` : '—';
+      }
+
+      function initDates(){
+        const today = new Date(); today.setHours(0,0,0,0);
+        const minYMD = toYMD(today);
+        startEl.min = minYMD; endEl.min = minYMD;
+        startEl.addEventListener('input', ()=>{ endEl.min = startEl.value || minYMD; setError('start-date-err',''); markInvalid(startEl,false); updateDerived(); });
+        endEl.addEventListener('input', ()=>{ setError('end-date-err',''); markInvalid(endEl,false); updateDerived(); });
+        updateDerived();
+      }
 
       async function loadLeaveTypes(){
-        let rows = [];
-        try { rows = await apiGet('/leave/types'); } catch { rows = []; }
         const sel = document.getElementById('leave-type');
-        sel.innerHTML = (rows||[]).map(r=>`<option value="${r.id}">${r.name}</option>`).join('');
-        if(!rows || rows.length === 0){
-          sel.innerHTML = '<option value="" disabled selected>No leave types available</option>';
+        try {
+          // Clear existing options but keep the default one
+          sel.innerHTML = '<option value="" disabled selected>Loading leave types...</option>';
+          
+          // Fetch leave types from the API
+          const response = await apiGet('/leave/types');
+          
+          if (!Array.isArray(response)) {
+            throw new Error('Invalid response format from server');
+          }
+          
+          if (response.length === 0) {
+            sel.innerHTML = '<option value="" disabled selected>No leave types available</option>';
+            console.warn('No leave types found');
+            return;
+          }
+          
+          // Build options HTML
+          const options = response.map(leaveType => 
+            `<option value="${leaveType.id}">${leaveType.name}${leaveType.days_allowed ? ` (${leaveType.days_allowed} days)` : ''}</option>`
+          ).join('');
+          
+          sel.innerHTML = `<option value="" disabled selected>Select leave type</option>${options}`;
+          
+        } catch (error) {
+          console.error('Error loading leave types:', error);
+          sel.innerHTML = '<option value="" disabled selected>Failed to load leave types</option>';
+          // Optionally show an error message to the user
+          alert('Failed to load leave types. Please refresh the page or contact support.');
         }
+      }
+
+      async function checkDepartmentRequirement(){
+        try{
+          const me = await apiGet('/auth/me');
+          const deptId = me?.department_id;
+          DEPT_OK = !!deptId;
+          if(!DEPT_OK){ showDeptAlert(true); setFormDisabled(true); }
+          else { showDeptAlert(false); setFormDisabled(false); }
+        }catch(err){ /* no-op; let submit path catch */ }
+      }
+
+      function validateForm(){
+        let ok = true;
+        const leaveType = document.getElementById('leave-type');
+        const s = startEl.value; const e = endEl.value;
+        const r = reasonEl.value.trim();
+        if(!leaveType.value){ ok=false; leaveType.focus(); }
+        if(!r){ setError('reason-err','Please provide a reason.'); markInvalid(reasonEl,true); ok=false; } else { setError('reason-err',''); markInvalid(reasonEl,false); }
+        if(!s){ setError('start-date-err','Please select a start date.'); markInvalid(startEl,true); ok=false; } else { setError('start-date-err',''); markInvalid(startEl,false); }
+        if(!e){ setError('end-date-err','Please select an end date.'); markInvalid(endEl,true); ok=false; } else { setError('end-date-err',''); markInvalid(endEl,false); }
+        if(s && e && (new Date(e) < new Date(s))){ setError('end-date-err','End date cannot be before start date.'); markInvalid(endEl,true); ok=false; }
+        return ok;
       }
 
       document.getElementById('apply-form')?.addEventListener('submit', async (e)=>{
         e.preventDefault();
-        const leave_type_id = Number(document.getElementById('leave-type').value);
-        const start_date = document.getElementById('start-date').value;
-        const end_date = document.getElementById('end-date').value;
-        const reason = document.getElementById('reason').value.trim();
+        if(!validateForm()) return;
+        if(!DEPT_OK){ alert('You must be assigned to a department before applying for leave. Please contact HR.'); return; }
+        const btn = document.querySelector('.submit-btn');
+        btn.disabled = true; btn.textContent = 'Submitting...';
+        const payload = {
+          leave_type_id: Number(document.getElementById('leave-type').value),
+          start_date: startEl.value,
+          end_date: endEl.value,
+          reason: reasonEl.value.trim()
+        };
         try{
-          await apiPost('/leave/apply', { leave_type_id, start_date, end_date, reason });
+          await apiPost('/leave/apply', payload);
           alert('Leave request submitted');
           location.href = '/pages/my_leaves.html';
-        }catch(ex){ alert(ex.message||'Failed to submit'); }
+        }catch(ex){
+          const msg = ex?.message || '';
+          if(msg.toLowerCase().includes('department not assigned') || msg.toLowerCase().includes('missing_department')){
+            showDeptAlert(true); setFormDisabled(true); DEPT_OK = false;
+            alert('Department assignment required. Please contact HR/Administrator.');
+          } else {
+            alert(msg || 'Failed to submit');
+          }
+        }
+        finally{ btn.disabled=false; btn.textContent='Submit'; }
       });
 
-      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireAuth()) return; setupLogout(); try{ await loadLeaveTypes(); } catch(ex){ console.warn(ex); } });
+      document.getElementById('reset-btn')?.addEventListener('click', ()=>{
+        setError('reason-err',''); setError('start-date-err',''); setError('end-date-err','');
+        markInvalid(reasonEl,false); markInvalid(startEl,false); markInvalid(endEl,false);
+        updateDerived();
+      });
+
+      document.addEventListener('DOMContentLoaded', async ()=>{
+        if(!(await requireAuth())) return;
+        document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; });
+        await checkDepartmentRequirement();
+        initDates();
+        try{ await loadLeaveTypes(); }catch(ex){ console.warn(ex); }
+        // Optional: Flatpickr if present
+        try{
+          const today = new Date(); const minDate = today.toISOString().split('T')[0];
+          if(window.flatpickr){
+            flatpickr('#start-date',{ dateFormat:'Y-m-d', minDate, disableMobile:false, onChange:(_, d)=>{ const fp = document.querySelector('#end-date')._flatpickr; if(fp) fp.set('minDate', d); updateDerived(); } });
+            flatpickr('#end-date',{ dateFormat:'Y-m-d', minDate, disableMobile:false, onChange:()=> updateDerived() });
+          }
+        }catch{}
+      });
     </script>
   </body>
   </html>

@@ -1,10 +1,13 @@
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:separate;border-spacing:0 8px}
-thead th{text-align:left;color:#c9d1ff;font-weight:600;padding:10px 12px}
-tbody td{background:#101737;border:1px solid #1b2450;border-left:none;border-right:none;padding:10px 12px;color:#e6ecff}
+.table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{width:100%;min-width:720px;border-collapse:separate;border-spacing:0}
+thead th{text-align:left;color:#c9d1ff;font-weight:600;padding:12px;border-bottom:2px solid #1b2450;position:sticky;top:0;background:#0e1430;z-index:1}
+tbody td{background:#101737;border-top:1px solid #1b2450;border-bottom:1px solid #1b2450;padding:10px 12px;color:#e6ecff}
 tbody tr{transition:background .15s ease}
 tbody tr:hover td{background:#121b42}
 tbody tr:nth-child(odd) td{background:#0f1633}
+tbody tr:nth-child(even) td{background:#111a3a}
+table thead th:first-child, table tbody td:first-child{border-left:1px solid #1b2450}
+table thead th:last-child, table tbody td:last-child{border-right:1px solid #1b2450}
 
 .btn.inline{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
 .btn.approve{background:#1e7a3f;color:#fff}
@@ -12,6 +15,10 @@ tbody tr:nth-child(odd) td{background:#0f1633}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
 .text-blue{color:var(--text);font-weight:700}
+
+.empty-state{padding:24px;text-align:center}
+.empty-state p{color:#9aa3c7;margin:0 0 12px 0}
+.empty-state .btn{display:inline-block}
 
 /* Status text colors for readability on dark rows */
 .status{font-weight:600}
@@ -23,8 +30,10 @@ tbody tr:nth-child(odd) td{background:#0f1633}
 @media (max-width: 640px){
   thead{display:none}
   table, tbody, tr, td{display:block;width:100%}
-  tbody tr{margin-bottom:12px}
-  tbody td{display:flex;justify-content:space-between;align-items:center}
-  tbody td::before{content:attr(data-label);color:#9aa3c7;margin-right:12px}
+  tbody tr{margin-bottom:16px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  tbody td{display:flex;justify-content:space-between;align-items:center; background : #151c3b; padding:12px}
+  tbody td::before{content:attr(data-label);color:#9aa3c7;margin-right:12px;font-weight:600}
 }
 
+
+/

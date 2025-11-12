@@ -3,82 +3,196 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>My Leaves</title>
+    <title>My Leaves · Bungoma County Assembly</title>
+
+    <!--styles-->
     <link rel="stylesheet" href="/css/main.css" />
     <link rel="stylesheet" href="/css/dashboard.css" />
+
+    <!--  Extra Modern Reset and Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root{--bg:#f8fafc;--surface:#ffffff;--text:#1f2937;--muted:#6b7280;--primary:#0ea5e9;--success:#16a34a;--warning:#f59e0b;--danger:#dc2626;--border:#e5e7eb;--ring:rgba(14,165,233,.35)}
+      body{font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);margin:0}
+      .app-header{background:#0b162a;color:#fff;padding:.9rem 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+      .app-header .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:#fff}
+      .app-header img{width:40px;height:40px;object-fit:contain}
+      main.page{max-width:1200px;margin:1.5rem auto;padding:0 1rem}
+      .title{font-size:1.4rem;font-weight:700;margin:0;color:#0b3b7a}
+      .toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:.5rem}
+      .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+      .metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:2px}
+      .metric .kpi{font-size:1.2rem;font-weight:700}
+      .metric .label{font-size:.8rem;color:var(--muted)}
+      .filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      .select,.input{appearance:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.6rem .8rem;font-size:.95rem;outline:none}
+      .select:focus,.input:focus,.btn:focus{box-shadow:0 0 0 3px var(--ring)}
+      .btn{background:#0b3b7a;color:#fff;border:none;border-radius:10px;padding:.6rem .95rem;font-weight:600;cursor:pointer;transition:transform .03s ease}
+      .btn:hover{filter:brightness(1.03)}
+      .btn.ghost{background:transparent;border:1.5px solid #0b3b7a;color:#0b3b7a}
+      .section{margin-top:14px}
+      .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+      .card-body{padding:1rem}
+      .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+      table.responsive{width:100%;border-collapse:collapse;font-size:.95rem}
+      table.responsive thead{background:#f3f4f6}
+      table.responsive th,table.responsive td{padding:.75rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+      .status-badge{display:inline-flex;align-items:center;gap:6px;padding:.25rem .5rem;border-radius:999px;font-size:.8rem;font-weight:600}
+      .status-pending{background:#fff8e1;color:#a16207}
+      .status-approved{background:#e8f5e9;color:#166534}
+      .status-rejected{background:#fee2e2;color:#b91c1c}
+      .tag{display:inline-flex;padding:.15rem .45rem;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:.75rem;font-weight:600}
+      .empty{padding:1.2rem;text-align:center;color:var(--muted)}
+      .skeleton{display:block;height:14px;background:linear-gradient(90deg,#eee,#f5f5f5,#eee);background-size:200% 100%;animation:shimmer 1.2s infinite;border-radius:8px}
+      @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+      @media (max-width: 1024px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      @media (max-width: 640px){
+        .metrics{grid-template-columns:1fr}
+        table.responsive thead{display:none}
+        table.responsive,table.responsive tbody,table.responsive tr,table.responsive td{display:block;width:100%}
+        table.responsive tr{margin:12px 0;border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:0 2px 6px rgba(0,0,0,.04)}
+        table.responsive td{display:grid;grid-template-columns:120px 1fr;gap:10px;border-bottom:1px dashed var(--border)}
+        table.responsive td:last-child{border-bottom:none}
+        table.responsive td::before{content:attr(data-label);font-weight:700;color:var(--muted)}
+      }
+    </style>
   </head>
+
+
+
+
+<!---Header -->
   <body>
     <header class="app-header">
       <div class="container nav">
         <a class="brand" href="/">
-          <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly" onerror="this.src='/assets/logo.svg'" />
-          <span>Bungoma Leave</span>
+          <img src="/assets/bungoma-logo.png" alt="Bungoma County Assembly"  />
+          <h1 class="title">Bungoma Leave Management System</h1>
         </a>
-        <nav class="nav-links">
-          <a class="btn ghost" href="/pages/apply_leave.html">Apply</a>
-          <button id="logout-btn" class="btn ghost" aria-label="Logout">Logout</button>
-        </nav>
       </div>
     </header>
 
+    
+
+
+    <!---Main Content-->
     <main class="container page">
       <h1 class="title">My Leave Requests</h1>
+      <div class="toolbar section">
+        <div class="metrics">
+          <div class="metric" aria-live="polite"><span class="label">Total</span><span class="kpi" id="kpi-total">0</span></div>
+          <div class="metric" aria-live="polite"><span class="label">Pending</span><span class="kpi" id="kpi-pending">0</span></div>
+          <div class="metric" aria-live="polite"><span class="label">Approved</span><span class="kpi" id="kpi-approved">0</span></div>
+          <div class="metric" aria-live="polite"><span class="label">Rejected</span><span class="kpi" id="kpi-rejected">0</span></div>
+        </div>
+        <div class="filterbar">
+          <select id="filter-status" class="select" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+          <button id="btn-refresh" class="btn" aria-label="Refresh">Refresh</button>
+          <a class="btn ghost" href="/pages/apply_leave.html" aria-label="Apply for leave">Apply</a>
+        </div>
+      </div>
 
-      <div class="card">
+      <div class="card section">
         <div class="card-body">
           <div class="table-wrap">
-            <table id="requests-table" aria-label="My leave requests">
+            <table id="requests-table" class="responsive" aria-label="My leave requests">
               <thead>
                 <tr>
                   <th>Type</th>
-                  <th>Start</th>
-                  <th>End</th>
+                  <th>Period</th>
+                  <th>Approvals</th>
                   <th>Status</th>
-                  <th>Supervisor</th>
-                  <th>HR/Admin</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="requests-tbody"></tbody>
             </table>
           </div>
+          <div id="empty-state" class="empty" style="display:none">No leave requests yet.</div>
         </div>
+      </div>
+
+            <div class="section" style="display:flex;justify-content:flex-end;gap:8px">
+        <button id="logout-btn" class="btn" aria-label="Logout">Logout</button>
       </div>
     </main>
 
     <script type="module">
-      import { API_BASE_URL } from '/config.js';
-      function getAuth(){ try { return JSON.parse(localStorage.getItem('auth')||'null'); } catch { return null; } }
-      function authHeader(){ const a = getAuth(); return a?.access_token ? { 'Authorization': `Bearer ${a.access_token}` } : {}; }
-      function requireAuth(){ const a = getAuth(); if(!a?.access_token){ location.href='/'; return false; } return true; }
-      async function readJsonSafe(res){ try { return await res.json(); } catch { return null; } }
-      async function apiGet(p){ const res = await fetch(`${API_BASE_URL}${p}`, { headers: { ...authHeader() } }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
-      async function apiPut(p,b){ const res = await fetch(`${API_BASE_URL}${p}`, { method:'PUT', headers:{ 'Content-Type':'application/json', ...authHeader() }, body: JSON.stringify(b||{}) }); const j = await readJsonSafe(res); if(!res.ok) throw new Error((j&&(j.error||j.message))||res.statusText); return j||{}; }
+      import { apiGet, apiPut } from '/js/utils.js';
+      import { requireAuth } from '/js/auth_guard.js';
 
-      function setupLogout(){ document.getElementById('logout-btn')?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+      let allRows = [];
+
+      function setupLogout(){ const el = document.getElementById('logout-btn'); el?.addEventListener('click', ()=>{ localStorage.removeItem('auth'); location.href='/'; }); }
+
+      function formatPeriod(a,b){ const s = a||'—'; const e=b||'—'; return `${s} – ${e}`; }
+
+      function renderSummary(rows){
+        const total = rows.length;
+        const pending = rows.filter(r=>String(r.status)==='Pending').length;
+        const approved = rows.filter(r=>String(r.status)==='Approved').length;
+        const rejected = rows.filter(r=>String(r.status)==='Rejected').length;
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-pending').textContent = String(pending);
+        document.getElementById('kpi-approved').textContent = String(approved);
+        document.getElementById('kpi-rejected').textContent = String(rejected);
+      }
 
       function renderRows(rows){
         const tbody = document.getElementById('requests-tbody');
-        if(!rows.length){ tbody.innerHTML = '<tr><td colspan="7" class="muted">No requests</td></tr>'; return; }
+        const empty = document.getElementById('empty-state');
+        if(!rows.length){ tbody.innerHTML=''; empty.style.display='block'; return; }
+        empty.style.display='none';
         tbody.innerHTML = rows.map(r=>{
-          const sup = (r.supervisor_status||'').toLowerCase();
-          const hr = (r.hr_admin_status||'').toLowerCase();
+          const status = String(r.status||'').toLowerCase();
+          const sup = (r.supervisor_status||'pending');
+          const hr = (r.hr_admin_status||'pending');
           const canCancel = String(r.status)==='Pending';
           return `<tr>
-            <td>${r.leave_type||'—'}</td>
-            <td>${r.start_date||'—'}</td>
-            <td>${r.end_date||'—'}</td>
-            <td><span class="status ${String(r.status).toLowerCase()}">${r.status||'—'}</span></td>
-            <td><span class="status ${sup}">${r.supervisor_status||'pending'}</span></td>
-            <td><span class="status ${hr}">${r.hr_admin_status||'pending'}</span></td>
-            <td class="actions">
-              ${canCancel ? `<button class="btn inline" data-action="cancel" data-id="${r.id}">Cancel</button>` : ''}
+            <td data-label="Type">${r.leave_type||'—'}</td>
+            <td data-label="Period">${formatPeriod(r.start_date,r.end_date)}</td>
+            <td data-label="Approvals">
+              <span class="tag">HOD: ${sup}</span>
+              <span class="tag" style="margin-left:.35rem">HR: ${hr}</span>
+            </td>
+            <td data-label="Status"><span class="status-badge status-${status}">${r.status||'—'}</span></td>
+            <td data-label="Actions">
+              ${canCancel ? `<button class="btn" data-action="cancel" data-id="${r.id}">Cancel</button>` : ''}
             </td>
           </tr>`;
         }).join('');
       }
 
-      async function loadMine(){ const rows = await apiGet('/leave/mine'); renderRows(rows); }
+      async function loadMine(){
+        const tbody = document.getElementById('requests-tbody');
+        tbody.innerHTML = `<tr><td><span class="skeleton" style="width:120px"></span></td><td><span class="skeleton" style="width:180px"></span></td><td><span class="skeleton" style="width:140px"></span></td><td><span class="skeleton" style="width:90px"></span></td><td></td></tr>`;
+        const rows = await apiGet('/leave/mine');
+        allRows = Array.isArray(rows) ? rows : [];
+        renderSummary(allRows);
+        applyFilters();
+      }
+
+      function applyFilters(){
+        const status = document.getElementById('filter-status').value;
+        let rows = [...allRows];
+        if(status){ rows = rows.filter(r=>String(r.status)===status); }
+        renderRows(rows);
+      }
+
+      document.addEventListener('change', (e)=>{
+        if(e.target && e.target.id==='filter-status') applyFilters();
+      });
 
       document.addEventListener('click', async (e)=>{
         const btn = e.target.closest('button[data-action]');
@@ -88,13 +202,18 @@
         try{
           if(action==='cancel'){
             await apiPut(`/leave/cancel/${id}`, {});
-            alert(`Request #${id} cancelled`);
           }
           await loadMine();
         }catch(ex){ alert(ex.message||'Action failed'); }
       });
 
-      document.addEventListener('DOMContentLoaded', async ()=>{ if(!requireAuth()) return; setupLogout(); try{ await loadMine(); } catch(ex){ alert(ex.message||'Failed to load'); } });
+      document.getElementById('btn-refresh')?.addEventListener('click', loadMine);
+
+      document.addEventListener('DOMContentLoaded', async ()=>{
+        if(!(await requireAuth())) return;
+        setupLogout();
+        try{ await loadMine(); }catch(ex){ alert(ex.message||'Failed to load'); }
+      });
     </script>
   </body>
   </html>
