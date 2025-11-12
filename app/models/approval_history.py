@@ -1,14 +1,14 @@
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
-from sqlalchemy.orm import relationship
 from datetime import datetime
 from app.extensions import db
 
+
 class ApprovalHistory(db.Model):
     __tablename__ = 'approval_history'
-     id = db.Column(db.Integer, primary_key=True)
-    leave_id = db.Column(
+
+    id = db.Column(db.Integer, primary_key=True)
+    leave_request_id = db.Column(
         db.Integer,
-        db.ForeignKey("leaves.id", ondelete="CASCADE"),
+        db.ForeignKey("leave_requests.id", ondelete="CASCADE"),
         nullable=False
     )
     approver_id = db.Column(
@@ -27,14 +27,14 @@ class ApprovalHistory(db.Model):
     comments = db.Column(db.Text, nullable=True)
     decided_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-    # relationships (Leave model should define back_populates="approvals")
-    leave = db.relationship("Leave", back_populates="approvals", lazy="joined")
+    # relationships (LeaveRequest model defines back_populates="approvals")
+    leave_request = db.relationship("LeaveRequest", back_populates="approvals", lazy="joined")
     approver = db.relationship("User", backref=db.backref("approvals_given", lazy="dynamic"))
 
     def to_dict(self):
         return {
             "id": self.id,
-            "leave_id": self.leave_id,
+            "leave_request_id": self.leave_request_id,
             "approver_id": self.approver_id,
             "decision": self.decision,
             "comments": self.comments,
@@ -42,4 +42,4 @@ class ApprovalHistory(db.Model):
         }
 
     def __repr__(self):
-        return f"<ApprovalHistory id={self.id} leave={self.leave_id} approver={self.approver_id} decision={self.decision}>"
+        return f"<ApprovalHistory id={self.id} leave_request={self.leave_request_id} approver={self.approver_id} decision={self.decision}>"

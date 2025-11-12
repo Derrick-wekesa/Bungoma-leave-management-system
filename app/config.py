@@ -1,6 +1,9 @@
 import os
 from datetime import timedelta
 
+# Base directory of this file for building SQLite paths
+basedir = os.path.abspath(os.path.dirname(__file__))
+
 
 class Config:
     """Base configuration shared by all environments"""
@@ -20,7 +23,7 @@ class Config:
     MAIL_USE_TLS = os.environ.get("MAIL_USE_TLS", "true").lower() == "true"
     MAIL_USE_SSL = os.environ.get("MAIL_USE_SSL", "false").lower() == "true"
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME", "")
-    MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD", "")
+    MAIL_PASSWORD = os.environ.get("MAc IL_PASSWORD", "")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "no-reply@bungoma.go.ke")
 
 
@@ -28,10 +31,10 @@ class Config:
 class DevelopmentConfig(Config):
     """Development-specific configuration"""
     DEBUG = True
+    # Prefer env var, otherwise default to SQLite file in the backend/app directory
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         'DEV_DATABASE_URL',
-        'postgresql://bungoma_admin:BCA@2025!Secure_Db#@039@localhost/bungoma_leave_db'
-        # fallback to PostgreSQL instead of SQLite
+        f"sqlite:///{os.path.join(basedir, 'instance', 'leave_dev.sqlite')}"
     )
 
 
@@ -40,7 +43,7 @@ class TestingConfig(Config):
     TESTING = True
     SQLALCHEMY_DATABASE_URI = os.environ.get(
         'TEST_DATABASE_URL',
-        'postgresql://bungoma_admin:BCA@2025!Secure_Db#@039@localhost/bungoma_leave_db_test'
+        'sqlite:///:memory:'
     )
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=5)
 
@@ -50,7 +53,7 @@ class ProductionConfig(Config):
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
 
-# Dictionary to map string -> class
+
 config_by_name = {
     "development": DevelopmentConfig,
     "testing": TestingConfig,

@@ -1,13 +1,17 @@
 # Imported necessary modules
 from datetime import timedelta
 from flask import Blueprint, request, jsonify
+
 from flask_jwt_extended import (
     create_access_token, create_refresh_token,
     jwt_required, get_jwt_identity, get_jwt
-)           
+)
 
-from ..extensions import db
-from ..models import User
+from app.extensions import db, jwt
+"""Auth routes.
+
+Defer model imports to runtime to avoid import-time failures from model module issues.
+"""
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -25,6 +29,7 @@ def register():
     if not data or not data.get("email") or not data.get("password"):
         return jsonify({"error": "Missing required fields"}), 400
 
+    from app.models.user import User  # deferred import
     if User.query.filter_by(email=data["email"]).first():
         return jsonify({"error": "Email already exists"}), 400
 
@@ -33,7 +38,10 @@ def register():
         email=data["email"],
         role=data.get("role", "employee")
     )
-    user.set_password(data["password"])
+    if hasattr(user, "set_password"):
+        user.set_password(data["password"])  # type: ignore[attr-defined]
+    else:
+        user.password = data["password"]
     db.session.add(user)
     db.session.commit()
 
@@ -50,6 +58,7 @@ def login():
     if not data or not data.get("email") or not data.get("password"):
         return jsonify({"error": "Missing credentials"}), 400
 
+    from app.models.user import User  # deferred import
     user = User.query.filter_by(email=data["email"]).first()
 
     if not user or not user.check_password(data["password"]):
@@ -102,8 +111,19 @@ def refresh():
 # BLACKLIST CHECK CALLBACK
 # ------------------------
 from flask_jwt_extended import JWTManager
-from ..extensions import jwt  # assuming jwt = JWTManager(app) is initialized in extensions.py
 
 @jwt.token_in_blocklist_loader
 def check_if_token_revoked(jwt_header, jwt_payload: dict):
     return jwt_payload["jti"] in jwt_blacklist
+
+
+#------------------------
+# DEPARTMENT HEAD authorization
+#------------------------
+@auth_bp.route("/department_head", methods=["GET"])
+@jwt_required()
+def department_head_route():
+    current_user = get_jwt_identity()
+    if current_user["role"] != "department_head":
+        return jsonify({"error": "Access forbidden"}), 403
+    return jsonify({"msg": "Welcome, Department Head!"}), 200

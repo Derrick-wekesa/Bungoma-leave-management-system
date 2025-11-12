@@ -1,25 +1,56 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
-from sqlalchemy.orm import relationship
+from datetime import datetime
 from app.extensions import db
+from app.services.auth_service import (
+    get_password_hash,
+    verify_password,
+)
+
+
 
 class User(db.Model):
-    __tablename__ = 'users'
+    __tablename__ = "users"
+
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
-    password = db.Column(db.String(200), nullable=False)  # store hashed passwords
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    password = db.Column(db.String(200), nullable=False)
+    role = db.Column(db.String(50), nullable=False, default="employee")
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
 
-   
-    # Foreign Keys
-    department_id = db.Column(db.Integer, db.ForeignKey("departments.id"), nullable=False)
-    role_id = db.Column(db.Integer, db.ForeignKey("roles.id"), nullable=False)
+    department_id = db.Column(db.Integer, db.ForeignKey("departments.id"), nullable=True)
 
     # Relationships
-    department = db.relationship("Department", back_populates="users")
-    role = db.relationship("Role", back_populates="users")
-    leaves = db.relationship("Leave", back_populates="user", lazy=True)
-    approvals = db.relationship("ApprovalHistory", back_populates="approver", lazy=True)
+    department = db.relationship(
+        "Department",
+        back_populates="users",
+        lazy=True,
+        foreign_keys=[department_id]
+    )
+
+    headed_department = db.relationship(
+        "Department",
+        back_populates="head",
+        uselist=False,
+        foreign_keys="Department.head_id",
+        lazy=True
+    )
+
+    leave_requests = db.relationship(
+        "LeaveRequest",
+        back_populates="applicant",
+        lazy=True,
+        cascade="all, delete-orphan",
+        foreign_keys="LeaveRequest.applicant_id"
+    )
 
     def __repr__(self):
-        return f"<User {self.name} ({self.email})>
+        return f"<User {self.id} {self.email}>"
+
+ # Password utilities
+    def set_password(self, raw_password: str) -> None:
+        """Hashes and stores the password."""
+        self.password = get_password_hash(raw_password)
+
+    def check_password(self, raw_password: str) -> bool:
+        """Verifies a raw password against the stored hash."""
+        return verify_password(raw_password, self.password)        
